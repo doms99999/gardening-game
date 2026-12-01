@@ -104,7 +104,7 @@ const actions = {
   endDay() {
     if (transition || state.screen !== 'play') return;
     playSound('dayBell');
-    transition = { phase: 'dusk', t: 0 };
+    transition = { startedAt: performance.now(), applied: false };
   },
   toggleMute() {
     state.soundOn = !state.soundOn;
@@ -167,25 +167,27 @@ function showYearReport() {
   playSound('yearEnd');
 }
 
-function stepTransition(dt) {
+// The dusk ceremony runs on wall-clock time, not accumulated frame time:
+// if frames arrive slowly (background tab, busy device), the fade still
+// completes on schedule instead of locking End Day behind a stalled fade.
+function stepTransition(now) {
   if (!transition) return;
-  transition.t += dt;
-  if (transition.phase === 'dusk') {
-    state.dayFade = Math.min(0.85, transition.t * 1.8);
-    if (transition.t > 0.55) {
-      endDay(state);
-      renderHud(state);
-      transition = { phase: 'hold', t: 0 };
-    }
-  } else if (transition.phase === 'hold') {
-    if (transition.t > 1.15) transition = { phase: 'dawn', t: 0 };
+  const t = (now - transition.startedAt) / 1000;
+  if (!transition.applied && t > 0.55) {
+    endDay(state);
+    renderHud(state);
+    transition.applied = true;
+  }
+  if (t <= 0.55) {
+    state.dayFade = Math.min(0.85, t * 1.8);
+  } else if (t <= 1.7) {
+    state.dayFade = 0.85;
+  } else if (t <= 2.25) {
+    state.dayFade = Math.max(0, 0.85 - (t - 1.7) * 1.8);
   } else {
-    state.dayFade = Math.max(0, 0.85 - transition.t * 1.8);
-    if (transition.t > 0.55) {
-      state.dayFade = 0;
-      transition = null;
-      if (state.screen === 'report') showYearReport();
-    }
+    state.dayFade = 0;
+    transition = null;
+    if (state.screen === 'report') showYearReport();
   }
 }
 
@@ -220,7 +222,7 @@ function frame(now) {
   lastTime = now;
   if (!state.frozen) {
     state.animTime += dt;
-    stepTransition(dt);
+    stepTransition(now);
     stepGardener(dt);
     updateFx(state, dt);
   }
