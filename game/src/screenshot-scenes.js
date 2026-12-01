@@ -5,7 +5,7 @@
 // the same on every capture. Together they show the year turning: spring
 // planting, the lush summer cover, autumn's payoff, and the cozy winter.
 
-import { forecastFor, weatherForDay } from './weather-forecast.js';
+import { forecastFor } from './weather-forecast.js';
 import { gardenerTarget, plotRect } from './garden-scene.js';
 import { canSpoutPosition } from './gardener.js';
 
@@ -43,13 +43,13 @@ function stageDropletArc(state) {
   state.gardener.toolAnim = 1;
   const spout = canSpoutPosition(state, target.x, target.y);
   const plot = plotRect(state.cursor);
-  for (let i = 0; i < 15; i += 1) {
-    const t = i / 14;
+  for (let i = 0; i < 8; i += 1) {
+    const t = i / 7;
     state.particles.push({
       kind: 'drop',
-      x: spout.x + (plot.cx - spout.x) * t + (i % 3 - 1) * 3,
-      y: spout.y + (plot.cy - spout.y) * t * t + Math.sin(t * Math.PI) * -6,
-      vx: 0, vy: 0, life: 0.12, maxLife: 1, size: 3.4 + (i % 3) * 0.9,
+      x: spout.x + (plot.cx - spout.x) * t + (i % 2 === 0 ? -3 : 3),
+      y: spout.y + (plot.cy - spout.y) * t * t + Math.sin(t * Math.PI) * -10,
+      vx: 0, vy: 0, life: 0.12, maxLife: 1, size: 4.2 + (i % 3) * 0.8,
     });
   }
 }
@@ -90,12 +90,12 @@ function stageCover(state) {
   setBeds(state, [
     [['melon', 1, 82, 78], ['melon', 0.78, 74, 70], ['pepper', 1, 68, 64], ['pepper', 0.8, 60, 58], ['heartberry', 1, 72, 66], ['heartberry', 0.5, 55, 60]],
     [['moonbean', 0.75, 58, 82], ['moonbean', 0.5, 64, 76], ['kale', 0.45, 48, 70], ['radish', 1, 66, 62], ['radish', 0.25, 52, 68], ['pepper', 1, 70, 60]],
-    [['heartberry', 1, 76, 72], ['radish', 0.8, 62, 58], ['kale', 0.2, 44, 64], ['melon', 0.45, 16, 66], ['moonbean', 0.3, 57, 80], [null, 0, 12, 38]],
-    [['kale', 0.8, 54, 74], ['pepper', 0.5, 63, 56], ['radish', 1, 69, 60], ['heartberry', 0.85, 71, 68], ['moonbean', 1, 66, 84], [null, 0, 55, 88]],
+    [['heartberry', 1, 76, 72], ['radish', 0.8, 62, 58], ['kale', 0.2, 44, 64], ['melon', 0.72, 16, 66], ['moonbean', 0.3, 57, 80], [null, 0, 12, 38]],
+    [['kale', 0.8, 54, 74], ['pepper', 0.5, 63, 56], ['radish', 1, 69, 60], ['heartberry', 0.85, 71, 68], ['moonbean', 1, 66, 84], ['kale', 0.05, 55, 88]],
   ]);
   state.orders = [
-    { id: 101, buyer: 'Café Lumière', crop: 'pepper', qty: 3, pay: 114, deadlineDay: 14 },
-    { id: 102, buyer: 'The Ferry Café', crop: 'melon', qty: 2, pay: 168, deadlineDay: 16 },
+    { id: 101, buyer: 'Café Lumière', crop: 'pepper', qty: 3, pay: 174, deadlineDay: 14 },
+    { id: 102, buyer: 'The Ferry Café', crop: 'melon', qty: 2, pay: 252, deadlineDay: 16 },
   ];
   state.tool = 'water';
   state.selectedSeed = 'melon';
@@ -118,34 +118,21 @@ function stageWatering(state) {
   state.harvest = { radish: 2, moonbean: 0, heartberry: 0, kale: 0, pepper: 0, melon: 0 };
   state.harvestedDays = {};
   setBeds(state, [
-    [['radish', 0.5, 62, 74], ['radish', 0.25, 58, 72], ['heartberry', 0.2, 66, 70], [null, 0, 60, 76], [null, 0, 57, 71], ['radish', 0.05, 64, 73]],
-    [['kale', 0.2, 55, 69], [null, 0, 52, 75], [null, 0, 59, 70], ['moonbean', 0.05, 61, 78], [null, 0, 50, 72], [null, 0, 56, 74]],
-    [['radish', 0.8, 68, 66], ['heartberry', 0.45, 63, 68], [null, 0, 58, 73], ['kale', 0.05, 60, 71], [null, 0, 54, 76], [null, 0, 57, 70]],
-    [[null, 0, 56, 72], ['radish', 0.45, 61, 69], [null, 0, 53, 74], [null, 0, 59, 71], [null, 0, 55, 75], [null, 0, 58, 70]],
+    [['radish', 0.5, 62, 74], ['radish', 0.3, 58, 72], ['heartberry', 0.25, 66, 70], ['kale', 0.15, 55, 69], ['radish', 0.05, 64, 73], ['moonbean', 0.1, 60, 78]],
+    [['kale', 0.2, 55, 69], ['heartberry', 0.3, 63, 68], ['radish', 0.45, 59, 70], ['moonbean', 0.05, 61, 78], ['kale', 0.1, 52, 72], ['radish', 0.2, 57, 71]],
+    [['radish', 1, 66, 66], ['radish', 1, 64, 67], ['heartberry', 0.35, 18, 68], ['kale', 0.3, 58, 71], ['moonbean', 0.2, 60, 80], ['radish', 0.55, 62, 69]],
+    [['heartberry', 0.15, 60, 70], ['radish', 0.4, 61, 69], ['kale', 0.05, 56, 72], ['moonbean', 0.25, 59, 79], ['radish', 0.1, 58, 70], [null, 0, 55, 70]],
   ]);
   state.orders = [
-    { id: 103, buyer: 'Orchard Row Bakery', crop: 'radish', qty: 4, pay: 40, deadlineDay: 6 },
-    { id: 104, buyer: 'Café Lumière', crop: 'heartberry', qty: 2, pay: 52, deadlineDay: 8 },
+    { id: 103, buyer: 'Orchard Row Bakery', crop: 'radish', qty: 4, pay: 64, deadlineDay: 6 },
+    { id: 104, buyer: 'Café Lumière', crop: 'heartberry', qty: 2, pay: 80, deadlineDay: 8 },
   ];
-  state.tool = 'plant';
+  state.tool = 'water';
   state.selectedSeed = 'heartberry';
-  state.cursor = 3;
-  state.canWater = 8;
-  state.message = 'Spring, Day 3. Rain tomorrow — plant the Heartberries now and let the sky water them.';
-  const target = gardenerTarget(state);
-  state.gardener.x = target.x;
-  state.gardener.y = target.y;
-  state.gardener.facing = 1;
-  state.gardener.toolAnim = 0.7;
-  const r = plotRect(3);
-  for (let i = 0; i < 7; i += 1) {
-    state.particles.push({
-      kind: 'puff',
-      x: r.cx + (i % 3 - 1) * 9,
-      y: r.cy + 6 - Math.floor(i / 3) * 5,
-      vx: 0, vy: 0, life: 0.15, maxLife: 1, size: 3.6 + (i % 3),
-    });
-  }
+  state.cursor = 14;
+  state.canWater = 6;
+  state.message = 'Spring, Day 3. Water the young beds tonight — tomorrow’s rain finishes the job.';
+  stageDropletArc(state);
 }
 
 function stageHarvest(state) {
@@ -163,7 +150,7 @@ function stageHarvest(state) {
   ]);
   state.plots[4].regrowing = true;
   state.orders = [
-    { id: 105, buyer: 'Madame Sorrel’s Kitchen', crop: 'moonbean', qty: 4, pay: 80, deadlineDay: 22 },
+    { id: 105, buyer: 'Madame Sorrel’s Kitchen', crop: 'moonbean', qty: 4, pay: 120, deadlineDay: 22 },
     { id: 106, buyer: 'The Night Market', crop: 'kale', qty: 4, pay: 88, deadlineDay: 25 },
   ];
   state.tool = 'harvest';
@@ -178,7 +165,7 @@ function stageHarvest(state) {
   state.gardener.toolAnim = 0.6;
   stageSparkles(state, 12);
   const r = plotRect(12);
-  state.floaters.push({ x: r.cx, y: r.y - 26, text: '+2 Moonbean', color: '#2e6b4f', life: 0.2, maxLife: 1.5 });
+  state.floaters.push({ x: r.cx, y: r.y - 40, text: '+2 Moonbean', color: '#2e6b4f', life: 0.2, maxLife: 1.5 });
 }
 
 function stageWinter(state) {
@@ -190,12 +177,12 @@ function stageWinter(state) {
   state.harvestedDays = { 6: true, 11: true, 15: true, 18: true, 20: true, 23: true, 25: true };
   setBeds(state, [
     [['kale', 1, 58, 76], ['kale', 0.85, 55, 74], ['kale', 1, 60, 78], ['kale', 0.5, 52, 72], ['kale', 0.3, 50, 70], ['kale', 0.8, 57, 75]],
-    [['radish', 0.45, 48, 66], ['kale', 0.65, 54, 73], ['kale', 1, 59, 77], ['moonbean', 0.4, 50, 84], ['kale', 0.85, 56, 74], ['kale', 0.65, 54, 73]],
-    [['kale', 0.85, 57, 75], ['kale', 1, 61, 79], ['kale', 0.5, 53, 71], ['kale', 1, 58, 76], ['kale', 0.3, 51, 69], ['radish', 0.25, 47, 64]],
+    [['radish', 0.45, 15, 66], ['kale', 0.65, 54, 73], ['kale', 1, 59, 77], ['moonbean', 0.4, 15, 84], ['kale', 0.85, 56, 74], ['kale', 0.65, 54, 73]],
+    [['kale', 0.85, 57, 75], ['kale', 1, 61, 79], ['kale', 0.5, 53, 71], ['kale', 1, 58, 76], ['kale', 0.3, 51, 69], ['radish', 0.25, 15, 64]],
     [['kale', 0.55, 52, 72], ['kale', 0.7, 55, 74], [null, 0, 48, 88], ['kale', 0.9, 59, 77], ['kale', 0.4, 52, 72], [null, 0, 53, 85]],
   ]);
   state.orders = [
-    { id: 107, buyer: 'The Glasshouse Tea Room', crop: 'kale', qty: 6, pay: 132, deadlineDay: 28 },
+    { id: 107, buyer: 'The Glasshouse Tea Room', crop: 'kale', qty: 6, pay: 204, deadlineDay: 28 },
     { id: 108, buyer: 'Bramble & Sons Grocers', crop: 'moonbean', qty: 3, pay: 60, deadlineDay: 28 },
   ];
   state.tool = 'water';
@@ -219,4 +206,3 @@ export function stageShot(name, state) {
   return state;
 }
 
-export { weatherForDay };

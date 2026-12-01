@@ -9,7 +9,8 @@ import { newGame, useToolOnPlot, refillCan, buySeed, sellHarvest } from './garde
 import { endDay } from './day-cycle.js';
 import { deliverOrder } from './market-orders.js';
 import { drawGarden, gardenerTarget, plotRect } from './garden-scene.js';
-import { spawnWaterDroplets, spawnSoilPuffs, spawnSparkles, spawnFloater, updateFx, canSpoutPosition } from './gardener.js';
+import { canSpoutPosition } from './gardener.js';
+import { spawnWaterDroplets, spawnSoilPuffs, spawnSparkles, spawnFloater, updateFx } from './feedback-fx.js';
 import { renderHud, attachHudActions, plotTooltipHtml } from './hud-panels.js';
 import { attachInput } from './input-controls.js';
 import { playSound, setMuted } from './audio-synth.js';
@@ -93,12 +94,15 @@ const actions = {
     renderHud(state);
   },
   buy(cropId, count) {
+    if (state.screen !== 'play') return;
     applyResult(buySeed(state, cropId, count));
   },
   sell(cropId) {
+    if (state.screen !== 'play') return;
     applyResult(sellHarvest(state, cropId));
   },
   deliver(orderId) {
+    if (state.screen !== 'play') return;
     applyResult(deliverOrder(state, orderId));
   },
   endDay() {
@@ -115,8 +119,16 @@ const actions = {
     const help = document.getElementById('help-screen');
     help.hidden = !help.hidden;
   },
+  helpOpen() {
+    return !document.getElementById('help-screen').hidden;
+  },
   closeOverlays() {
     document.getElementById('help-screen').hidden = true;
+  },
+  continueYear() {
+    state.screen = 'play';
+    document.getElementById('report-screen').hidden = true;
+    renderHud(state);
   },
   startGame() {
     state.screen = 'play';
@@ -148,11 +160,7 @@ document.getElementById('help-button').addEventListener('click', actions.toggleH
 document.getElementById('help-close-button').addEventListener('click', actions.closeOverlays);
 document.getElementById('sound-button').addEventListener('click', actions.toggleMute);
 document.getElementById('end-day-button').addEventListener('click', actions.endDay);
-document.getElementById('continue-button').addEventListener('click', () => {
-  state.screen = 'play';
-  document.getElementById('report-screen').hidden = true;
-  renderHud(state);
-});
+document.getElementById('continue-button').addEventListener('click', actions.continueYear);
 
 function showYearReport() {
   const report = state.yearReport;

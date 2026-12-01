@@ -155,11 +155,12 @@ export function compostPlot(state, plotIndex) {
 export function useToolOnPlot(state, plotIndex) {
   state.cursor = plotIndex;
   state.gardener.atBarrel = false;
-  state.gardener.toolAnim = 1;
-  if (state.tool === 'plant') return plantSeed(state, plotIndex);
-  if (state.tool === 'water') return waterPlot(state, plotIndex);
-  if (state.tool === 'harvest') return harvestPlot(state, plotIndex);
-  return compostPlot(state, plotIndex);
+  const result = state.tool === 'plant' ? plantSeed(state, plotIndex)
+    : state.tool === 'water' ? waterPlot(state, plotIndex)
+      : state.tool === 'harvest' ? harvestPlot(state, plotIndex)
+        : compostPlot(state, plotIndex);
+  if (result.ok) state.gardener.toolAnim = 1;
+  return result;
 }
 
 /** Refill the watering can at the rain barrel. */

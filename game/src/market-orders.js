@@ -4,7 +4,7 @@
 // days out. Orders favour the season's crops, which is how the almanac
 // rewards planning ahead instead of planting whatever is in hand.
 
-import { CROPS, CROP_BY_ID } from './crop-catalogue.js';
+import { CROPS, CROP_BY_ID, sellPriceToday } from './crop-catalogue.js';
 import { seasonOfDay } from './season-calendar.js';
 
 export const BUYERS = [
@@ -36,7 +36,7 @@ export function makeOrder(state) {
     buyer,
     crop: crop.id,
     qty,
-    pay: qty * crop.sellPrice * 2,
+    pay: qty * sellPriceToday(crop, season) * 2,
     deadlineDay: Math.max(deadlineDay, Math.min(28, state.day + 2)),
   };
   nextOrderId += 1;

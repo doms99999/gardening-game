@@ -1,28 +1,29 @@
 // Keyboard and mouse for the garden. Clicking a plot uses the current tool;
 // arrow keys and WASD walk the gardener's cursor across the six-by-four plot
-// grid and Space works the plot beneath it. Number keys pick seeds, W/H/C
-// pick tools, R refills the can at the barrel, Enter ends the day.
+// grid and Space works the plot beneath it. Number keys pick seeds, Q/E/C
+// pick the watering can, harvest basket and compost, R refills the can at
+// the barrel, Enter ends the day.
 
 import { CROPS } from './crop-catalogue.js';
 import { BARREL, plotAtPoint } from './garden-scene.js';
 
 /** Plot index ↔ global grid (6 columns × 4 rows across the four beds). */
-function toGrid(index) {
+function plotGridPosition(index) {
   const bed = Math.floor(index / 6);
   const within = index % 6;
   return { col: (bed % 2) * 3 + (within % 3), row: Math.floor(bed / 2) * 2 + Math.floor(within / 3) };
 }
 
-function fromGrid(col, row) {
+function plotFromGrid(col, row) {
   const bed = Math.floor(row / 2) * 2 + Math.floor(col / 3);
   return bed * 6 + (row % 2) * 3 + (col % 3);
 }
 
 function moveCursor(state, dCol, dRow) {
-  const { col, row } = toGrid(state.cursor);
+  const { col, row } = plotGridPosition(state.cursor);
   const nextCol = Math.max(0, Math.min(5, col + dCol));
   const nextRow = Math.max(0, Math.min(3, row + dRow));
-  state.cursor = fromGrid(nextCol, nextRow);
+  state.cursor = plotFromGrid(nextCol, nextRow);
   state.gardener.atBarrel = false;
 }
 
@@ -65,7 +66,16 @@ export function attachInput(canvas, state, actions) {
       return;
     }
     if (state.screen !== 'play') {
+      if (state.screen === 'report' && (event.key === 'Enter' || event.key === ' ')) {
+        actions.continueYear();
+        event.preventDefault();
+      } else if (event.key === 'Escape') actions.closeOverlays();
+      return;
+    }
+    if (actions.helpOpen()) {
       if (event.key === 'Escape') actions.closeOverlays();
+      else if (event.key === '?') actions.toggleHelp();
+      event.preventDefault();
       return;
     }
     const key = event.key;

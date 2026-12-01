@@ -44,14 +44,14 @@ written in this morning's beds.
 
 ## The crops
 
-| Crop | Ready | Seed | Sells | Loves | Notes |
-|---|---|---|---|---|---|
-| Dawn Radish | 2d | 4c | 5c | Spring | Fast cash |
-| Moonbean | 3d | 7c | 10c | Autumn | Feeds the soil on harvest |
-| Heartberry | 4d | 10c | 13c | Spring, Summer | Regrows twice, every 2d |
-| Velvet Kale | 4d | 6c | 11c | Winter | Frost-proof |
-| Ember Pepper | 5d | 11c | 19c | Summer, Autumn | Thirsty (26/day) |
-| Glass Melon | 7d | 16c | 42c | Summer | The jackpot — keep it wet |
+| Crop | Ready | Seed | Sells | Yield | Loves | Notes |
+|---|---|---|---|---|---|---|
+| Dawn Radish | 2d | 4c | 5c | 2 | Spring | Fast cash |
+| Moonbean | 3d | 7c | 10c | 2 | Autumn | Feeds the soil on harvest |
+| Heartberry | 4d | 10c | 13c | 2 | Spring, Summer | Regrows twice, every 2d |
+| Velvet Kale | 4d | 6c | 11c | 2 | Winter | Frost-proof |
+| Ember Pepper | 5d | 11c | 19c | 2 | Summer, Autumn | Thirsty (26/day) |
+| Glass Melon | 7d | 16c | 42c | 1 | Summer | The jackpot — keep it wet |
 
 In-season harvests sell for half as much again; market orders pay double
 the shelf price.
@@ -69,8 +69,8 @@ harvest basket, **C** compost, **arrows/WASD** move, **Space** use tool,
    Melon, flowering peppers, sprouting kale), the gardener mid-pour over a
    thirsty melon, the calendar showing rain tomorrow, and a café order one
    pepper short.
-2. **Watering** — Spring, Day 3: a young garden being planted ahead of
-   tomorrow's rain.
+2. **Watering** — Spring, Day 3: young beds watered ahead of tomorrow's
+   rain, the first radishes already ripe.
 3. **Harvest** — Autumn, Day 20: Moonbeans ripe on their trellises, a
    fulfilled order ready to deliver for double pay.
 4. **Winter** — Day 26: frost on the glass, Velvet Kale in every bed, two
@@ -89,7 +89,8 @@ no libraries. `game/src/` splits into one job per file:
 - `market-orders.js` — buyers, deadlines, double-pay deliveries
 - `plant-art.js` — every crop drawn at every growth stage, canvas paths only
 - `garden-scene.js` — the glasshouse scene: sky, glass, beds, soil pips
-- `gardener.js` — the gardener, tools in hand, and all feedback particles
+- `gardener.js` — the gardener and the tools in hand
+- `feedback-fx.js` — droplet arcs, soil puffs, sparkles, floating coin text
 - `hud-panels.js` — calendar, tools, seed & harvest inventory, order cards
 - `input-controls.js` — keyboard and mouse
 - `audio-synth.js` — WebAudio-synthesised sounds, no audio files

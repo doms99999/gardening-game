@@ -4,6 +4,9 @@
 // bell when the day turns. The context opens on the first click or keypress,
 // as browsers require.
 
+/** Every sound the game can ask for, by name. */
+export const SOUND_NAMES = ['plant', 'water', 'harvest', 'compost', 'coin', 'buy', 'order', 'refill', 'deny', 'dayBell', 'yearEnd'];
+
 let ctx = null;
 let muted = false;
 

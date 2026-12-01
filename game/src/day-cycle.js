@@ -10,7 +10,7 @@ import { weatherForDay } from './weather-forecast.js';
 import { CAN_CAPACITY } from './garden-state.js';
 import { makeOrder } from './market-orders.js';
 
-function clamp100(value) {
+function clampSoilPercent(value) {
   return Math.max(0, Math.min(100, value));
 }
 
@@ -31,11 +31,11 @@ function fertilityFactor(plot) {
 
 /** One plot's night: weather, drinking, growing or resting. Returns events. */
 function growPlotOvernight(state, plot, weather, season, events) {
-  if (weather === 'rain') plot.moisture = clamp100(plot.moisture + 35);
+  if (weather === 'rain') plot.moisture = clampSoilPercent(plot.moisture + 35);
   const evaporation = 8 + (season === 'summer' && weather === 'sunny' ? 7 : 0);
   if (!plot.crop) {
-    plot.moisture = clamp100(plot.moisture - evaporation);
-    plot.fertility = clamp100(plot.fertility + 4);
+    plot.moisture = clampSoilPercent(plot.moisture - evaporation);
+    plot.fertility = clampSoilPercent(plot.fertility + 4);
     return;
   }
   const crop = CROP_BY_ID[plot.crop];
@@ -47,8 +47,8 @@ function growPlotOvernight(state, plot, weather, season, events) {
     growth = (1 / crop.days) * moistureFactor(plot, crop) * fertilityFactor(plot) * seasonGrowthFactor(crop, season);
   }
   plot.growth = Math.min(1, plot.growth + growth);
-  plot.moisture = clamp100(plot.moisture - crop.thirst - evaporation);
-  plot.fertility = clamp100(plot.fertility - 2);
+  plot.moisture = clampSoilPercent(plot.moisture - crop.thirst - evaporation);
+  plot.fertility = clampSoilPercent(plot.fertility - 2);
   if (plot.moisture < 20 && stageOf(plot.growth) < 4) events.thirsty += 1;
   if (stageBefore < 4 && stageOf(plot.growth) === 4) events.ripened.push(crop.name);
   else if (stageOf(plot.growth) > stageBefore) events.grew += 1;
@@ -67,10 +67,10 @@ function expireOrders(state, events) {
 /** The year-end report card: earnings, harvests, orders, and a grade. */
 export function buildYearReport(state, yearEnded) {
   const score = state.stats.earned;
-  const grade = score >= 5200 ? 'S — Almanac Master'
-    : score >= 3600 ? 'A — Glasshouse Keeper'
-    : score >= 2200 ? 'B — Steady Gardener'
-    : score >= 1100 ? 'C — Budding Grower'
+  const grade = score >= 3800 ? 'S — Almanac Master'
+    : score >= 2800 ? 'A — Glasshouse Keeper'
+    : score >= 1800 ? 'B — Steady Gardener'
+    : score >= 900 ? 'C — Budding Grower'
     : 'D — The soil forgives';
   return {
     year: yearEnded,
@@ -118,6 +118,10 @@ export function endDay(state) {
   if (wasLastDay) {
     state.yearReport = buildYearReport(state, state.year - 1);
     state.screen = 'report';
+    // The new year is graded on its own work; the soil carries over, the
+    // scoreboard does not.
+    state.stats = { earned: 0, planted: 0, harvested: 0, ordersFilled: 0, watered: 0 };
+    state.harvestedDays = {};
   }
   return lines;
 }

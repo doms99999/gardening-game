@@ -8,7 +8,8 @@ import { stageOf, progressPips } from './crop-catalogue.js';
 import { SEASON_NAMES, SEASON_SKIES, seasonOfDay } from './season-calendar.js';
 import { weatherForDay } from './weather-forecast.js';
 import { drawPlant } from './plant-art.js';
-import { drawGardener, drawFx } from './gardener.js';
+import { drawGardener } from './gardener.js';
+import { drawFx } from './feedback-fx.js';
 
 export const CANVAS_W = 880;
 export const CANVAS_H = 596;
@@ -68,16 +69,16 @@ function pipCount(value) {
 
 function dropletPip(ctx, x, y, filled) {
   ctx.beginPath();
-  ctx.moveTo(x, y - 5);
-  ctx.quadraticCurveTo(x + 4, y + 1, x + 3.4, y + 3.4);
-  ctx.quadraticCurveTo(x, y + 6.4, x - 3.4, y + 3.4);
-  ctx.quadraticCurveTo(x - 4, y + 1, x, y - 5);
+  ctx.moveTo(x, y - 6.5);
+  ctx.quadraticCurveTo(x + 5.2, y + 1.3, x + 4.4, y + 4.4);
+  ctx.quadraticCurveTo(x, y + 8.3, x - 4.4, y + 4.4);
+  ctx.quadraticCurveTo(x - 5.2, y + 1.3, x, y - 6.5);
   if (filled) {
     ctx.fillStyle = '#2f7fe0';
     ctx.fill();
   } else {
     ctx.strokeStyle = 'rgba(47,127,224,0.55)';
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
   }
 }
@@ -87,15 +88,15 @@ function leafPip(ctx, x, y, filled) {
   ctx.translate(x, y);
   ctx.rotate(-0.6);
   ctx.beginPath();
-  ctx.moveTo(-4, 2);
-  ctx.quadraticCurveTo(0, -5, 5, -3);
-  ctx.quadraticCurveTo(3, 3, -4, 2);
+  ctx.moveTo(-5.2, 2.6);
+  ctx.quadraticCurveTo(0, -6.5, 6.5, -3.9);
+  ctx.quadraticCurveTo(3.9, 3.9, -5.2, 2.6);
   if (filled) {
     ctx.fillStyle = '#3e8e4f';
     ctx.fill();
   } else {
     ctx.strokeStyle = 'rgba(62,142,79,0.55)';
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
   }
   ctx.restore();
@@ -176,11 +177,11 @@ function drawGlass(ctx, state) {
     ctx.moveTo(x, 44);
     ctx.lineTo(x, 62);
     ctx.stroke();
-    const lanternGlow = ctx.createRadialGradient(x, 74, 2, x, 74, season === 'winter' ? 44 : 22);
+    const lanternGlow = ctx.createRadialGradient(x, 74, 2, x, 74, season === 'winter' ? 64 : 22);
     lanternGlow.addColorStop(0, season === 'winter' ? 'rgba(255,190,80,0.75)' : 'rgba(255,220,140,0.4)');
     lanternGlow.addColorStop(1, 'rgba(255,190,80,0)');
     ctx.fillStyle = lanternGlow;
-    ctx.fillRect(x - 46, 28, 92, 92);
+    ctx.fillRect(x - 66, 8, 132, 132);
     ctx.fillStyle = '#c49a3c';
     ctx.fillRect(x - 7, 62, 14, 20);
     ctx.fillStyle = '#ffe9a8';
@@ -188,11 +189,11 @@ function drawGlass(ctx, state) {
   }
   if (season === 'winter') {
     for (const [cx, cy] of [[0, 0], [880, 0], [0, 168], [880, 168]]) {
-      const frost = ctx.createRadialGradient(cx, cy, 6, cx, cy, 150);
-      frost.addColorStop(0, 'rgba(255,255,255,0.75)');
+      const frost = ctx.createRadialGradient(cx, cy, 6, cx, cy, 210);
+      frost.addColorStop(0, 'rgba(255,255,255,0.85)');
       frost.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = frost;
-      ctx.fillRect(Math.min(cx, 730), Math.min(cy, 20), 150, 150);
+      ctx.fillRect(Math.min(cx, 670), Math.min(cy, 20), 210, 210);
     }
     ctx.strokeStyle = 'rgba(255,255,255,0.7)';
     ctx.lineWidth = 1.4;
@@ -345,12 +346,13 @@ function drawPlot(ctx, state, index, t) {
     }
   }
   const drops = pipCount(plot.moisture);
-  for (let i = 0; i < 3; i += 1) dropletPip(ctx, r.x + 11 + i * 11, r.y + 10, i < drops);
+  for (let i = 0; i < 3; i += 1) dropletPip(ctx, r.x + 12 + i * 13, r.y + 11, i < drops);
   const leaves = pipCount(plot.fertility);
-  for (let i = 0; i < 3; i += 1) leafPip(ctx, r.x + r.w - 11 - i * 11, r.y + 10, i < leaves);
+  for (let i = 0; i < 3; i += 1) leafPip(ctx, r.x + r.w - 12 - i * 13, r.y + 11, i < leaves);
   if (plot.crop) {
     const stage = stageOf(plot.growth);
-    const scale = r.bed < 2 ? 0.98 : 1.1;
+    let scale = r.bed < 2 ? 1.22 : 1.35;
+    if (plot.crop === 'moonbean') scale = Math.min(scale, 1.15);
     const wilt = plot.moisture < 20 && stage < 4;
     drawPlant(ctx, plot.crop, stage, r.cx, r.y + r.h - 16, scale, wilt);
     const pips = progressPips(plot.growth);
@@ -440,15 +442,19 @@ function drawBarrel(ctx, state) {
 function drawButterflies(ctx, state, t) {
   const season = seasonOfDay(state.day);
   if (season !== 'spring' && season !== 'summer') return;
-  for (const [phase, color] of [[0, '#f4a261'], [2.4, '#f7ede2']]) {
+  if (state.frozen) return;
+  for (const [phase, color] of [[0, '#f4a261'], [2.4, '#b79ced']]) {
     const x = 440 + Math.sin(t * 0.35 + phase) * 300;
     const y = 230 + Math.sin(t * 0.9 + phase * 2) * 60 + Math.cos(t * 0.23 + phase) * 40;
-    const flap = Math.abs(Math.sin(t * 9 + phase)) * 0.8 + 0.2;
+    const flap = Math.abs(Math.sin(t * 9 + phase)) * 0.45 + 0.55;
     ctx.fillStyle = color;
+    ctx.strokeStyle = 'rgba(36,52,40,0.55)';
+    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.ellipse(x - 6 * flap, y, 7 * flap + 2, 4.5, -0.5, 0, Math.PI * 2);
     ctx.ellipse(x + 6 * flap, y, 7 * flap + 2, 4.5, 0.5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
     ctx.fillStyle = '#243428';
     ctx.beginPath();
     ctx.ellipse(x, y + 1, 1.8, 4.4, 0, 0, Math.PI * 2);
@@ -523,9 +529,12 @@ export function drawGarden(ctx, state, view) {
       ctx.fillStyle = '#fff8e7';
       ctx.font = '700 30px Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`Day ${state.day} — ${SEASON_NAMES[seasonOfDay(state.day)]}`, CANVAS_W / 2, CANVAS_H / 2 - 8);
+      ctx.fillText(`Day ${state.day} — ${SEASON_NAMES[seasonOfDay(state.day)]}`, CANVAS_W / 2, CANVAS_H / 2 - 34);
       ctx.font = '600 16px Georgia, serif';
-      ctx.fillText(state.daySummary ? state.daySummary[0] : '', CANVAS_W / 2, CANVAS_H / 2 + 22);
+      const summary = state.daySummary ?? [];
+      summary.slice(0, 4).forEach((line, i) => {
+        ctx.fillText(line, CANVAS_W / 2, CANVAS_H / 2 + 2 + i * 22);
+      });
       ctx.textAlign = 'left';
     }
   }

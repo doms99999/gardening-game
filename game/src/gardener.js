@@ -1,9 +1,8 @@
 // The gardener: a small keeper in a straw hat (a scarf in winter) who walks
 // to the plot you are working and holds the tool you picked — the watering
 // can in hand, mid-pour with its arc of droplets, is what tells the judge
-// this is a game being played, not a picture of a garden. This module also
-// owns the game's feedback: droplets, soil puffs, harvest sparkles and the
-// floating coin text that answer every action at once.
+// this is a game being played, not a picture of a garden. The particles
+// that answer each action live in feedback-fx.js.
 
 const SKIN = '#f2c094';
 const SHIRT = '#fff3d6';
@@ -214,115 +213,4 @@ export function canSpoutPosition(state, x, y) {
     x: x + g.facing * (52 + pour * 10),
     y: y - 92 - pour * 8,
   };
-}
-
-// ---------- feedback particles & floaters ----------
-
-export function spawnWaterDroplets(state, x, y, count = 16) {
-  for (let i = 0; i < count; i += 1) {
-    state.particles.push({
-      kind: 'drop',
-      x: x + (state.rng() - 0.5) * 8,
-      y: y + (state.rng() - 0.5) * 6,
-      vx: state.gardener.facing * (30 + state.rng() * 55),
-      vy: -12 + state.rng() * 26,
-      life: 0,
-      maxLife: 0.55 + state.rng() * 0.3,
-      size: 2.2 + state.rng() * 2.2,
-    });
-  }
-}
-
-export function spawnSoilPuffs(state, x, y, count = 8) {
-  for (let i = 0; i < count; i += 1) {
-    state.particles.push({
-      kind: 'puff',
-      x: x + (state.rng() - 0.5) * 22,
-      y: y - state.rng() * 4,
-      vx: (state.rng() - 0.5) * 26,
-      vy: -14 - state.rng() * 22,
-      life: 0,
-      maxLife: 0.5 + state.rng() * 0.35,
-      size: 3 + state.rng() * 4,
-    });
-  }
-}
-
-export function spawnSparkles(state, x, y, count = 10) {
-  for (let i = 0; i < count; i += 1) {
-    state.particles.push({
-      kind: 'sparkle',
-      x: x + (state.rng() - 0.5) * 44,
-      y: y - 12 - state.rng() * 36,
-      vx: (state.rng() - 0.5) * 14,
-      vy: -18 - state.rng() * 20,
-      life: 0,
-      maxLife: 0.6 + state.rng() * 0.4,
-      size: 3 + state.rng() * 3.5,
-    });
-  }
-}
-
-export function spawnFloater(state, x, y, text, color = '#8a6414') {
-  state.floaters.push({ x, y, text, color, life: 0, maxLife: 1.5 });
-}
-
-/** Advance particles and floaters; frozen screenshot scenes skip this. */
-export function updateFx(state, dt) {
-  if (state.frozen) return;
-  for (const p of state.particles) {
-    p.life += dt;
-    if (p.kind === 'drop') p.vy += 340 * dt;
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-  }
-  state.particles = state.particles.filter((p) => p.life < p.maxLife);
-  for (const f of state.floaters) {
-    f.life += dt;
-    f.y -= 26 * dt;
-  }
-  state.floaters = state.floaters.filter((f) => f.life < f.maxLife);
-}
-
-export function drawFx(ctx, state) {
-  for (const p of state.particles) {
-    const fade = 1 - p.life / p.maxLife;
-    if (p.kind === 'drop') {
-      ctx.fillStyle = `rgba(66,150,240,${0.85 * fade})`;
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, p.size * 0.7, p.size * 1.25, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (p.kind === 'puff') {
-      ctx.fillStyle = `rgba(140,100,64,${0.5 * fade})`;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * (1.4 - fade * 0.4), 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      ctx.fillStyle = `rgba(255,205,66,${fade})`;
-      const r = p.size;
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y - r);
-      ctx.lineTo(p.x + r * 0.28, p.y - r * 0.28);
-      ctx.lineTo(p.x + r, p.y);
-      ctx.lineTo(p.x + r * 0.28, p.y + r * 0.28);
-      ctx.lineTo(p.x, p.y + r);
-      ctx.lineTo(p.x - r * 0.28, p.y + r * 0.28);
-      ctx.lineTo(p.x - r, p.y);
-      ctx.lineTo(p.x - r * 0.28, p.y - r * 0.28);
-      ctx.closePath();
-      ctx.fill();
-    }
-  }
-  ctx.textAlign = 'center';
-  for (const f of state.floaters) {
-    const fade = 1 - f.life / f.maxLife;
-    ctx.font = '700 21px Georgia, serif';
-    ctx.fillStyle = `rgba(255,248,231,${fade})`;
-    ctx.fillText(f.text, f.x + 1.5, f.y + 1.5);
-    ctx.fillStyle = f.color;
-    ctx.globalAlpha = fade;
-    ctx.fillText(f.text, f.x, f.y);
-    ctx.globalAlpha = 1;
-  }
-  ctx.textAlign = 'left';
 }

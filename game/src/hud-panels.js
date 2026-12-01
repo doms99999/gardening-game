@@ -4,7 +4,7 @@
 // seed cards show each crop's schedule and favourite seasons, order cards
 // show their progress — so the depth of the garden can be read at a glance.
 
-import { CROPS, CROP_BY_ID, sellPriceToday } from './crop-catalogue.js';
+import { CROPS, CROP_BY_ID, STAGE_NAMES, sellPriceToday, stageOf } from './crop-catalogue.js';
 import { SEASON_NAMES, SEASON_NOTES, seasonOfDay } from './season-calendar.js';
 import { WEATHERS, forecastFor, weatherForDay } from './weather-forecast.js';
 import { CAN_CAPACITY, COMPOST_COST } from './garden-state.js';
@@ -39,11 +39,10 @@ export function plotTooltipHtml(state, index) {
     return `<strong>Empty plot</strong><br>${soil}<br>Plant a seed, or let it rest and recover.`;
   }
   const crop = CROP_BY_ID[plot.crop];
-  const stageNames = ['Seed', 'Sprout', 'Young plant', 'Budding', 'Ripe'];
-  const stage = plot.growth >= 1 ? 4 : plot.growth >= 0.7 ? 3 : plot.growth >= 0.4 ? 2 : plot.growth >= 0.15 ? 1 : 0;
+  const stage = stageOf(plot.growth);
   const eta = stage === 4 ? 'Ready to harvest!' : `About ${Math.max(1, Math.ceil((1 - plot.growth) * crop.days))} day(s) to ripe`;
   const regrow = plot.regrowing ? '<br>Fruiting again after its last pick.' : '';
-  return `<strong>${crop.name}</strong> — ${stageNames[stage]}<br>${soil}<br>${eta}${regrow}`;
+  return `<strong>${crop.name}</strong> — ${STAGE_NAMES[stage]}<br>${soil}<br>${eta}${regrow}`;
 }
 
 function renderCalendar(state) {
@@ -159,4 +158,3 @@ export function attachHudActions(actions) {
   });
 }
 
-export { COMPOST_COST };
