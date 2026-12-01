@@ -98,7 +98,8 @@ export function endDay(state) {
   if (wasLastDay) state.year += 1;
   state.canWater = CAN_CAPACITY;
   state.gardener.atBarrel = false;
-  expireOrders(state, events);
+  if (wasLastDay) state.orders = [makeOrder(state), makeOrder(state)];
+  else expireOrders(state, events);
 
   const lines = [];
   if (events.ripened.length > 0) lines.push(`Ripe and ready: ${[...new Set(events.ripened)].join(', ')}.`);

@@ -129,10 +129,10 @@ const actions = {
     if (index >= 0 && point) {
       tooltip.innerHTML = plotTooltipHtml(state, index);
       tooltip.hidden = false;
-      const rect = canvas.getBoundingClientRect();
-      const scale = rect.width / canvas.width;
-      const left = Math.min(point.x * scale + 16, rect.width - 262);
-      const top = Math.max(8, point.y * scale - 10);
+      // The tooltip lives in the panel's local coordinates, where the canvas
+      // is its intrinsic 880x596 whatever the app's display scale is.
+      const left = Math.min(point.x + 16, canvas.width - 262);
+      const top = Math.max(8, point.y - 10);
       tooltip.style.left = `${left}px`;
       tooltip.style.top = `${top}px`;
     } else {
