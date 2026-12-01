@@ -1,0 +1,277 @@
+/* Glasshouse Almanac — almanac paper theme: cream panels, deep pine ink,
+   brass trim, mint glass. The beds stay the hero; the sidebar stays quiet. */
+
+:root {
+  --cream: #fff8e7;
+  --cream-deep: #f3e9cf;
+  --pine: #1b4332;
+  --pine-soft: #2e6b4f;
+  --brass: #c49a3c;
+  --terracotta: #c96f4a;
+  --mint: #cde8d8;
+  --ink: #243428;
+  --spring: #7fb069;
+  --summer: #e9c46a;
+  --autumn: #d97b4f;
+  --winter: #7fa8c9;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #173324;
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+/* ---------- top bar ---------- */
+#topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 14px;
+  background: linear-gradient(180deg, #fffdf4, var(--cream-deep));
+  border-bottom: 3px solid var(--brass);
+  min-height: 52px;
+  flex: 0 0 auto;
+}
+
+#brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+#brand-mark {
+  width: 26px; height: 26px; align-self: center;
+  border: 3px solid var(--pine); border-bottom: none;
+  border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, #bfe3d2, #eaf7ee);
+  position: relative;
+}
+#brand-mark::after {
+  content: ""; position: absolute; left: 50%; top: 4px; bottom: 0;
+  width: 2px; background: var(--pine); opacity: .55;
+}
+#brand-name {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px; font-weight: 700; letter-spacing: 1px; color: var(--pine);
+}
+#brand-chip {
+  font-size: 12px; font-weight: 700; color: #fff;
+  background: var(--terracotta); border-radius: 999px; padding: 3px 9px;
+}
+#brand-tagline { font-size: 12.5px; color: var(--pine-soft); font-style: italic; }
+
+#day-readout { margin-left: auto; text-align: right; line-height: 1.15; white-space: nowrap; }
+#day-readout .day-big { font-family: Georgia, serif; font-size: 20px; font-weight: 700; color: var(--pine); }
+#day-readout .day-small { font-size: 12.5px; color: var(--pine-soft); font-weight: 600; }
+
+#coin-readout {
+  font-family: Georgia, serif; font-size: 22px; font-weight: 700; color: #8a6414;
+  background: #fdf3d0; border: 2px solid var(--brass); border-radius: 10px; padding: 4px 12px;
+  white-space: nowrap;
+}
+
+#topbar button {
+  font: inherit; font-size: 14px; font-weight: 700;
+  border: 2px solid var(--pine); border-radius: 9px;
+  background: var(--cream); color: var(--pine);
+  padding: 7px 12px; cursor: pointer;
+}
+#topbar button:hover { background: var(--mint); }
+#end-day-button { background: var(--pine); color: #fff; font-size: 16px; padding: 9px 16px; }
+#end-day-button:hover { background: var(--pine-soft); }
+
+/* ---------- layout ---------- */
+#layout {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  padding: 7px 12px 6px;
+  min-height: 0;
+}
+
+#garden-panel {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex; flex-direction: column;
+}
+#garden {
+  display: block;
+  border: 3px solid var(--pine);
+  border-radius: 12px;
+  background: #bfe3d2;
+  box-shadow: 0 6px 22px rgba(0,0,0,.35);
+}
+#message-bar {
+  margin-top: 8px;
+  background: var(--cream);
+  border: 2px solid var(--brass);
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 15px; font-weight: 600; color: var(--pine);
+  min-height: 38px;
+}
+#plot-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(27, 67, 50, .95);
+  color: #fff8e7;
+  border: 2px solid var(--brass);
+  border-radius: 9px;
+  padding: 8px 11px;
+  font-size: 13.5px; line-height: 1.45;
+  max-width: 250px;
+  z-index: 5;
+}
+#plot-tooltip strong { font-size: 15px; }
+
+/* ---------- sidebar panels ---------- */
+#sidebar {
+  flex: 1;
+  display: flex; flex-direction: column; gap: 6px;
+  min-width: 330px;
+  overflow: hidden;
+}
+.panel {
+  background: var(--cream);
+  border: 2px solid var(--pine);
+  border-radius: 12px;
+  padding: 5px 10px 6px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.25);
+}
+.panel h2 {
+  margin: 0 0 3px;
+  font-family: Georgia, serif;
+  font-size: 14.5px; letter-spacing: .6px; color: var(--pine);
+  border-bottom: 2px solid var(--brass); padding-bottom: 2px;
+}
+.panel h3 { margin: 8px 0 5px; font-size: 13.5px; color: var(--pine-soft); letter-spacing: .4px; }
+
+/* calendar */
+#calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-cell {
+  position: relative;
+  height: 21px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(27,67,50,.35);
+  font-size: 10.5px; font-weight: 700; color: var(--pine);
+  display: flex; align-items: flex-start; justify-content: flex-start;
+  padding: 1px 3px;
+}
+.cal-cell.spring { background: #d9edc9; }
+.cal-cell.summer { background: #fbeec3; }
+.cal-cell.autumn { background: #f6d3ba; }
+.cal-cell.winter { background: #d4e6f2; }
+.cal-cell.past { opacity: .45; }
+.cal-cell.today { border: 3px solid var(--brass); box-shadow: 0 0 0 2px #fff inset; opacity: 1; }
+.cal-cell .cal-wx { position: absolute; right: 2px; bottom: 0; font-size: 12px; }
+.cal-cell .cal-harvest { position: absolute; left: 3px; bottom: 1px; font-size: 10px; color: var(--terracotta); }
+#forecast-line { margin-top: 3px; display: flex; gap: 6px; }
+.forecast-chip {
+  flex: 1; text-align: center;
+  border: 1.5px solid var(--pine-soft); border-radius: 8px;
+  padding: 1px 2px; font-size: 11px; font-weight: 700; color: var(--pine);
+  background: #fffdf4; line-height: 1.25;
+}
+.forecast-chip .wx-icon { font-size: 14px; }
+.forecast-chip .wx-note { font-size: 10px; color: var(--pine-soft); }
+
+/* tools */
+#tool-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.tool-button {
+  font: inherit; font-size: 10.5px; font-weight: 700;
+  border: 2px solid var(--pine-soft); border-radius: 9px;
+  background: #fffdf4; color: var(--pine);
+  padding: 5px 0; cursor: pointer; line-height: 1.2; white-space: nowrap;
+}
+.tool-button .tool-icon { font-size: 13px; }
+.tool-button small { font-size: 10px; opacity: .75; }
+.tool-button.selected { background: var(--pine); color: #fff; border-color: var(--brass); }
+#seed-card {
+  margin-top: 5px;
+  border: 1.5px dashed var(--brass); border-radius: 9px;
+  padding: 4px 8px; font-size: 12.5px; line-height: 1.4; background: #fffdf4;
+}
+#seed-card strong { font-size: 14px; color: var(--pine); }
+.season-dots { letter-spacing: 2px; font-size: 12.5px; }
+#can-meter { margin-top: 4px; font-size: 13px; font-weight: 700; color: #2563eb; }
+#can-meter .can-drops { font-size: 14px; letter-spacing: 1px; }
+
+/* inventory: one row per crop — seeds to plant on the left, basket to sell on the right */
+.crop-head, .crop-row {
+  display: flex; align-items: center; gap: 5px;
+  padding: 0 4px; border-radius: 8px; font-size: 12px;
+}
+.crop-head { font-size: 10.5px; font-weight: 800; color: var(--pine-soft); letter-spacing: .5px; padding-bottom: 0; }
+.crop-row { cursor: pointer; border: 1.5px solid transparent; }
+.crop-row:hover { background: #fdf3d0; }
+.crop-row.selected { border-color: var(--brass); background: #fdf3d0; }
+.crop-chip { width: 14px; height: 14px; border-radius: 4px; border: 2px solid rgba(27,67,50,.5); flex: 0 0 auto; }
+.row-name { font-weight: 700; color: var(--pine); width: 104px; line-height: 1.15; }
+.row-name .row-meta { display: block; font-size: 10px; color: var(--pine-soft); font-weight: 600; white-space: nowrap; }
+.row-count { font-family: Georgia, serif; font-size: 16px; font-weight: 700; color: var(--ink); width: 22px; text-align: right; }
+.row-button {
+  font: inherit; font-size: 11.5px; font-weight: 700;
+  border: 1.5px solid var(--pine-soft); border-radius: 7px;
+  background: #fff; color: var(--pine); padding: 2px 6px; cursor: pointer; white-space: nowrap;
+}
+.row-button:hover:not(:disabled) { background: var(--mint); }
+.row-button:disabled { opacity: .4; cursor: default; }
+.season-bonus { color: #b45309; font-weight: 800; font-size: 10.5px; }
+
+/* orders */
+.order-card {
+  border: 2px solid var(--brass); border-radius: 10px;
+  background: #fffdf4; padding: 4px 8px; margin-bottom: 4px;
+  font-size: 12px; line-height: 1.3;
+}
+.order-card .order-buyer { font-family: Georgia, serif; font-weight: 700; color: var(--pine); font-size: 13px; }
+.order-card .order-pay { float: right; font-family: Georgia, serif; font-weight: 700; color: #8a6414; font-size: 16px; }
+.order-progress { height: 6px; background: #e7ddc2; border-radius: 99px; margin: 2px 0 1px; overflow: hidden; }
+.order-progress > div { height: 100%; background: var(--spring); }
+.order-card .order-meta { font-size: 11px; color: var(--pine-soft); font-weight: 600; }
+.order-card.ready { border-color: var(--pine); background: #eaf7ee; }
+.deliver-button {
+  font: inherit; font-size: 12px; font-weight: 800;
+  border: 2px solid var(--pine); border-radius: 8px;
+  background: var(--pine); color: #fff; padding: 2px 8px; cursor: pointer; float: right; margin-top: 1px;
+}
+
+/* ---------- overlays ---------- */
+.overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(23, 51, 36, .45);
+  border-radius: 12px;
+  z-index: 10;
+}
+.overlay[hidden] { display: none; }
+.overlay-card {
+  background: var(--cream);
+  border: 3px solid var(--pine); border-radius: 16px;
+  box-shadow: 0 14px 40px rgba(0,0,0,.4);
+  padding: 26px 34px; max-width: 560px; text-align: center;
+}
+.overlay-card h1 {
+  font-family: Georgia, serif; font-size: 40px; margin: 4px 0 10px; color: var(--pine);
+}
+.overlay-kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--terracotta); }
+.overlay-pitch { font-size: 16.5px; line-height: 1.55; }
+.overlay-rules { text-align: left; font-size: 14.5px; line-height: 1.6; margin: 12px 0 18px; padding-left: 20px; }
+.overlay-card button {
+  font: inherit; font-size: 18px; font-weight: 800;
+  background: var(--pine); color: #fff;
+  border: 2px solid var(--brass); border-radius: 11px;
+  padding: 11px 26px; cursor: pointer;
+}
+.overlay-card button:hover { background: var(--pine-soft); }
+#report-body { font-size: 16px; line-height: 1.7; margin-bottom: 16px; }
+#report-body .report-grade { font-family: Georgia, serif; font-size: 30px; font-weight: 700; color: #8a6414; }
+
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  #brand-tagline { display: none; }
+}

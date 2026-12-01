@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glasshouse Almanac — a make.fun gardening game</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand">
+      <span id="brand-mark" aria-hidden="true"></span>
+      <span id="brand-name">GLASSHOUSE ALMANAC</span>
+      <span id="brand-chip">a make.fun gardening game</span>
+    </div>
+    <div id="day-readout" aria-label="Current day, season and weather"></div>
+    <div id="coin-readout" aria-label="Coins"></div>
+    <button id="help-button" type="button" title="How to play (?)">? Help</button>
+    <button id="sound-button" type="button" title="Toggle sound (M)">Sound on</button>
+    <button id="end-day-button" type="button" title="End the day and grow overnight (Enter)">End Day &#9654;</button>
+  </header>
+
+  <main id="layout">
+    <section id="garden-panel">
+      <canvas id="garden" width="880" height="596" aria-label="The glasshouse garden: four raised beds of crops. Click a plot to use the selected tool, or move with the arrow keys and press Space."></canvas>
+      <div id="plot-tooltip" hidden></div>
+      <div id="message-bar" role="status"></div>
+
+      <div id="title-screen" class="overlay">
+        <div class="overlay-card">
+          <p class="overlay-kicker">a make.fun gardening game</p>
+          <h1>Glasshouse Almanac</h1>
+          <p class="overlay-pitch">Twenty-eight days, four seasons, one glasshouse.
+            The almanac tells you what the season will reward &mdash; plant to it,
+            water before the soil forgets, and deliver the market orders before the frost does.</p>
+          <ul class="overlay-rules">
+            <li><strong>Plant</strong> with keys 1&ndash;6, <strong>water</strong> with Q, <strong>harvest</strong> with E &mdash; or click a plot.</li>
+            <li>Soil keeps its water and richness overnight. Dry, tired beds grow slowly.</li>
+            <li>In-season harvests sell for half as much again. Orders pay double.</li>
+            <li>End the day with Enter. Reach the year's end rich.</li>
+          </ul>
+          <button id="play-button" type="button">Start the year</button>
+        </div>
+      </div>
+
+      <div id="report-screen" class="overlay" hidden>
+        <div class="overlay-card">
+          <p class="overlay-kicker">the almanac closes</p>
+          <h1 id="report-title">Year Report</h1>
+          <div id="report-body"></div>
+          <button id="continue-button" type="button">Begin the next year</button>
+        </div>
+      </div>
+
+      <div id="help-screen" class="overlay" hidden>
+        <div class="overlay-card">
+          <h1>How to garden</h1>
+          <ul class="overlay-rules">
+            <li><strong>Tools:</strong> 1&ndash;6 pick a seed to plant, Q watering can, E harvest basket, C compost (4c). Click a plot, or move the gardener with arrow keys / WASD and press Space.</li>
+            <li><strong>Water:</strong> the can holds 8 waterings; refill at the rain barrel or press R. Soil dries overnight &mdash; pale soil is thirsty, dark soil is wet. Rain waters every bed.</li>
+            <li><strong>Soil:</strong> harvests tire a plot. Compost restores it; resting plots recover slowly on their own.</li>
+            <li><strong>Seasons:</strong> each crop has a favourite season (grows faster, sells +50%) and a hard one. The calendar shows the next three days of weather &mdash; frost stops all but Velvet Kale.</li>
+            <li><strong>Orders:</strong> market buyers pay double for set harvests by a deadline. Deliver from the orders panel.</li>
+            <li><strong>Day end:</strong> Enter or the End Day button. Crops grow overnight; the year ends after Winter's last day.</li>
+          </ul>
+          <button id="help-close-button" type="button">Back to the garden</button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="sidebar">
+      <section class="panel" id="calendar-panel">
+        <h2>Season Calendar</h2>
+        <div id="calendar-grid" aria-label="Twenty-eight day season calendar"></div>
+        <div id="forecast-line"></div>
+      </section>
+
+      <section class="panel" id="tools-panel">
+        <h2>Gardener's Tools</h2>
+        <div id="tool-buttons"></div>
+        <div id="seed-card"></div>
+        <div id="can-meter" aria-label="Watering can level"></div>
+      </section>
+
+      <section class="panel" id="inventory-panel">
+        <h2>Seed &amp; Harvest Inventory</h2>
+        <div id="crop-rows"></div>
+      </section>
+
+      <section class="panel" id="orders-panel">
+        <h2>Market Orders</h2>
+        <div id="order-cards"></div>
+      </section>
+    </aside>
+  </main>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
