@@ -1,12 +1,12 @@
-# Glasshouse Almanac: plan 28 days, grow all four seasons under one glass roof, and get paid double for planting ahead — bees, frost, café orders and quality stars
+# Glasshouse Almanac — 6 crops · 24 plots · 5 growth stages · 4 tools · bees, frost & café orders · 28-day almanac
 
 [![competition](https://make.fun/badge/best-gardening-game-20261201-2200.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200)
 [![rank](https://make.fun/badge/best-gardening-game-20261201-2200/doms99999/gardening-game/rank.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200)
 [![reward](https://make.fun/badge/best-gardening-game-20261201-2200/doms99999/gardening-game/reward.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200)
 
-**Pitch: the almanac tells you what the season will reward — plant to it,
-water before the soil forgets, and deliver the market orders before the
-frost does.**
+**Grow the year. Feed the cafés. Beat the frost.** The almanac tells you
+what the season will reward — plant to it, water before the soil forgets,
+and deliver the market orders before the frost does.
 
 You keep a glasshouse through a 28-day year: four seasons of seven days,
 four raised beds of six plots each, and six crops that each want something
@@ -31,13 +31,21 @@ written in this morning's beds.
   restore tired plots. A fresh watering grows +25% that night, and rich
   soil ripens ★★★ crops that pay a coin bonus at harvest — every bed
   wears a name tag (crop and stage in words), ripe crops show their stars,
-  and the tools panel inspects the selected bed: stage, moisture, days to
-  ripe, and any live system acting on it.
+  and the selected bed carries an inspector card anchored to it: stage
+  n/5, moisture and soil as bars with numbers, days to ripe, and any live
+  system acting on it (bees, aphids, fresh water, frost). Frost nights
+  tag every stalled bed ❄ FROST — stalled; only the kale grows on.
 - **Bees and ash aphids.** Plant a Glass Melon beside Velvet Kale and the
-  bees work the pair: both crops grow 15% faster overnight, spring
-  through autumn (they rest in winter). Ash aphids may settle on a growing
-  crop overnight and slow it to 60% until you click the bed to shoo them
-  off — one bed at a time, announced in the morning report.
+  bees work the pair under a BEE SYNERGY +15% · MELON × KALE banner: both
+  crops grow 15% faster overnight, spring through autumn (they rest in
+  winter). Ash aphids may settle on a growing crop overnight and slow it
+  to 60% until you click the bed to shoo them off — one bed at a time,
+  announced in the morning report.
+- **Season quests.** Three small contracts are pinned beside the orders
+  each season — deliver café orders, compost tired beds, shoo aphid
+  outbreaks, harvest a ★★★ crop — each with a progress bar and a coin
+  payout on completion. Fresh quests arrive when the season turns, so
+  every week of the almanac asks for different work.
 - **Orders pay double.** Two market buyers at a time want set harvests by a
   deadline — Café Lumière, the Night Market, Madame Sorrel's Kitchen —
   turning the seed pouch into a planning problem: a safe radish today, or
@@ -79,23 +87,32 @@ harvest basket, **C** compost, **arrows/WASD** move, **Space** use tool,
 ## Screenshots
 
 1. **Cover** — Summer, Day 12: the 28-day calendar strip across the top
-   with Day 12 ringed and rain forecast for tomorrow; every bed tagged
-   with its crop and stage, bees working the ripe Glass Melon beside the
-   Velvet Kale (BEE SYNERGY +15%), ★★★ quality stars on the ripe crops, a
-   WATERED! · MOISTURE 100% · +25% GROWTH callout over the melon the
-   gardener just poured, the basket totalled at 201c, and a café order
-   card reading 2/3 — one pepper short.
+   with Day 12 ringed and rain forecast for tomorrow, the hook banner
+   across the glass (Grow the year. Feed the cafés. Beat the frost.),
+   every bed tagged with its crop and stage, a BEE SYNERGY +15% ·
+   MELON × KALE banner over the ripe Glass Melon beside the Velvet Kale,
+   ★★★ quality stars on the ripe crops, an ASH APHIDS! tag on the radish
+   sprout, the selected melon's inspector card (WATER 100%, SOIL 66%,
+   FRESH +25%), a WATERED! · MOISTURE 100% · +25% GROWTH callout over
+   the melon the gardener just poured, the Summer quest board mid-season
+   (Earn 300c 212/300, Plant 12 seeds 9/12, Water 15 beds 11/15), the
+   basket totalled at 201c, and a café order card reading 2/3 — one
+   pepper short.
 2. **Watering** — Spring, Day 3: young beds named and staged (Radish ·
    Young, Heartberry · Sprout), the just-watered heartberry under its
-   +25% growth callout ahead of tomorrow's rain, the first radishes
-   already ripe.
+   inspector card (WATER 100%, 3d to ripe) and +25% growth callout ahead
+   of tomorrow's rain, the first radishes already ripe, and the Spring
+   quests just pinned.
 3. **Harvest** — Autumn, Day 20: ★★★ Moonbeans ripe on their trellises
-   with a fulfilled order ready to deliver for double pay — and an ASH
-   APHIDS! tag on the pepper bed waiting to be shooed.
-4. **Winter** — Day 23: frost on the glass; autumn's last Glass Melon
-   ripens beside the frost-proof Velvet Kale, snow caps the resting beds,
-   frost sparkles on the moonbean trellises, and the grocer's cart waits
-   by the door for tomorrow's one-melon order.
+   with a fulfilled order ready to deliver for double pay, an ASH
+   APHIDS! tag on the young pepper waiting to be shooed, and the Autumn
+   quests counting the shoo (1/2).
+4. **Winter** — Day 23: frost on the glass and ❄ FROST — stalled tags on
+   every bed the frost has stopped; autumn's last Glass Melon ripens
+   beside the frost-proof Velvet Kale (its inspector reads FROST —
+   hardy), snow caps the resting beds, frost sparkles on the moonbean
+   trellises, the Winter quests show Compost 4 beds done, and the
+   grocer's cart waits by the door for tomorrow's one-melon order.
 
 ## Structure
 
@@ -106,13 +123,14 @@ no libraries. `game/src/` splits into one job per file:
 - `season-calendar.js` — the 28-day year and its four seasons
 - `weather-forecast.js` — deterministic weather and the 3-day forecast
 - `garden-state.js` — state and the gardener's actions (plant, water, harvest, shoo), bee synergy
-- `day-cycle.js` — the overnight simulation: growth, soil, aphids, quality, orders, the year report
+- `season-quests.js` — three rotating contracts a season, paid from the same stats the year report grades
+- `day-cycle.js` — the overnight simulation: growth, soil, aphids, quality, orders, quests, the year report
 - `market-orders.js` — buyers, deadlines, double-pay deliveries
 - `plant-art.js` — every crop drawn at every growth stage, canvas paths only
-- `garden-scene.js` — the glasshouse scene: sky, glass, beds, soil pips, name tags, bees, callouts
+- `garden-scene.js` — the glasshouse scene: sky, glass, beds, soil pips, name tags, bee banner, bed inspector card, hook banner, callouts
 - `gardener.js` — the gardener and the tools in hand
 - `feedback-fx.js` — droplet arcs, soil puffs, sparkles, floating coin text
-- `hud-panels.js` — the top calendar strip, tools, bed inspector, seed & harvest inventory, order cards
+- `hud-panels.js` — the top calendar strip, tools, bed inspector, seed & harvest inventory, season quests, order cards
 - `input-controls.js` — keyboard and mouse
 - `audio-synth.js` — WebAudio-synthesised sounds, no audio files
 - `screenshot-scenes.js` — the four staged scenes behind `?shot=`

@@ -73,7 +73,12 @@ function fxForResult(result, plotIndex) {
 function applyResult(result, plotIndex = -1) {
   if (!result) return;
   state.message = result.message;
+  // A quest that just paid announces itself in the message bar and as a
+  // floater, so the reward never lands silently.
+  const questLine = state.questLines?.shift();
+  if (questLine) state.message = `${result.message} ${questLine}`;
   fxForResult(result, plotIndex);
+  if (questLine) spawnFloater(state, 440, 104, questLine.replace('Quest complete: ', '✓ '), '#8a6414');
   renderHud(state);
 }
 

@@ -6,6 +6,7 @@
 
 import { CROPS, CROP_BY_ID, sellPriceToday } from './crop-catalogue.js';
 import { seasonOfDay } from './season-calendar.js';
+import { checkQuests } from './season-quests.js';
 
 export const BUYERS = [
   'Café Lumière',
@@ -62,5 +63,6 @@ export function deliverOrder(state, orderId) {
   state.stats.earned += order.pay;
   state.stats.ordersFilled += 1;
   state.orders[index] = makeOrder(state);
+  checkQuests(state);
   return { ok: true, message: `Delivered to ${order.buyer}: +${order.pay}c.`, fx: 'order', coins: order.pay };
 }

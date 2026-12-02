@@ -7,6 +7,7 @@ import { CROPS, CROP_BY_ID, qualityBonusPerUnit, qualityStars, sellPriceToday, s
 import { seasonOfDay } from './season-calendar.js';
 import { forecastFor } from './weather-forecast.js';
 import { makeOrder } from './market-orders.js';
+import { checkQuests, makeQuests } from './season-quests.js';
 
 export const BED_COUNT = 4;
 export const PLOTS_PER_BED = 6;
@@ -62,7 +63,9 @@ export function newGame(seed) {
     canWater: CAN_CAPACITY,
     message: 'Spring, Day 1. Pick a seed (keys 1–6) and click a bed to plant.',
     harvestedDays: {},
-    stats: { earned: 0, planted: 0, harvested: 0, ordersFilled: 0, watered: 0, shooed: 0 },
+    stats: { earned: 0, planted: 0, harvested: 0, ordersFilled: 0, watered: 0, shooed: 0, composted: 0, threeStar: 0 },
+    quests: [],
+    questLines: [],
     lastWateredIndex: -1,
     gardener: { x: 0, y: 0, facing: 1, toolAnim: 0, atBarrel: false },
     particles: [],
@@ -75,6 +78,7 @@ export function newGame(seed) {
     frozen: false,
   };
   state.orders = [makeOrder(state), makeOrder(state)];
+  state.quests = makeQuests(state);
   return state;
 }
 
@@ -135,6 +139,7 @@ export function harvestPlot(state, plotIndex) {
   state.stats.harvested += crop.yield;
   state.harvestedDays[state.day] = true;
   const stars = plot.quality > 0 ? plot.quality : qualityStars(plot.fertility);
+  if (stars === 3) state.stats.threeStar += 1;
   const bonus = qualityBonusPerUnit(stars) * crop.yield;
   if (bonus > 0) {
     state.coins += bonus;
@@ -168,6 +173,7 @@ export function compostPlot(state, plotIndex) {
   if (plot.fertility >= 98) return fail('That soil is already rich.');
   state.coins -= COMPOST_COST;
   plot.fertility = Math.min(100, plot.fertility + COMPOST_FERTILITY);
+  state.stats.composted += 1;
   return { ok: true, message: 'Compost worked in. The bed smells wonderful.', fx: 'compost' };
 }
 
@@ -227,16 +233,17 @@ export function beePairs(state) {
 export function useToolOnPlot(state, plotIndex) {
   state.cursor = plotIndex;
   state.gardener.atBarrel = false;
+  let result;
   if (state.plots[plotIndex].aphids) {
-    const shooed = shooPlot(state, plotIndex);
-    if (shooed.ok) state.gardener.toolAnim = 1;
-    return shooed;
+    result = shooPlot(state, plotIndex);
+  } else {
+    result = state.tool === 'plant' ? plantSeed(state, plotIndex)
+      : state.tool === 'water' ? waterPlot(state, plotIndex)
+        : state.tool === 'harvest' ? harvestPlot(state, plotIndex)
+          : compostPlot(state, plotIndex);
   }
-  const result = state.tool === 'plant' ? plantSeed(state, plotIndex)
-    : state.tool === 'water' ? waterPlot(state, plotIndex)
-      : state.tool === 'harvest' ? harvestPlot(state, plotIndex)
-        : compostPlot(state, plotIndex);
   if (result.ok) state.gardener.toolAnim = 1;
+  checkQuests(state);
   return result;
 }
 
@@ -274,6 +281,7 @@ export function sellHarvest(state, cropId) {
   state.harvest[cropId] = 0;
   state.coins += total;
   state.stats.earned += total;
+  checkQuests(state);
   const bonus = price > crop.sellPrice ? ' (in-season +50%)' : '';
   return { ok: true, message: `Sold ${count} ${crop.name} for ${total}c${bonus}.`, fx: 'coin', coins: total };
 }

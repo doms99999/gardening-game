@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glasshouse Almanac — a make.fun gardening game · bees, frost, café orders, 28-day almanac</title>
+<title>Glasshouse Almanac — 6 crops · 24 plots · 5 growth stages · 4 tools · bees, frost &amp; café orders · 28-day almanac</title>
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -36,7 +36,8 @@
         <div class="overlay-card">
           <p class="overlay-kicker">a make.fun gardening game</p>
           <h1>Glasshouse Almanac</h1>
-          <p class="overlay-pitch">Twenty-eight days, four seasons, one glasshouse.
+          <p class="overlay-pitch"><strong>Grow the year. Feed the cafés. Beat the frost.</strong>
+            Twenty-eight days, four seasons, one glasshouse.
             The almanac tells you what the season will reward &mdash; plant to it,
             water before the soil forgets, and deliver the market orders before the frost does.</p>
           <ul class="overlay-rules">
@@ -68,6 +69,7 @@
             <li><strong>Soil:</strong> harvests tire a plot. Compost restores it; resting plots recover slowly on their own.</li>
             <li><strong>Seasons:</strong> each crop has a favourite season (grows faster, sells +50%) and a hard one. The calendar shows the next three days of weather &mdash; frost stops all but Velvet Kale.</li>
             <li><strong>Orders:</strong> market buyers pay double for set harvests by a deadline. Deliver from the orders panel.</li>
+            <li><strong>Season quests:</strong> three small contracts each season (deliver orders, compost beds, shoo aphids, harvest a &#9733;&#9733;&#9733; crop&hellip;) pay bonus coins as you complete them. Fresh quests are pinned when the season turns.</li>
             <li><strong>Bees &amp; pests:</strong> plant Glass Melon beside Velvet Kale and bees speed both by 15% (they rest in winter). Ash aphids may settle overnight and slow a crop to 60% &mdash; click the bed to shoo them off. A fresh watering grows +25% tonight.</li>
             <li><strong>Quality:</strong> rich soil ripens &#9733;&#9733;&#9733; crops that pay a coin bonus at harvest. Compost before a crop ripens to lift its stars.</li>
             <li><strong>Day end:</strong> Enter or the End Day button. Crops grow overnight; the year ends after Winter's last day.</li>
@@ -89,6 +91,11 @@
       <section class="panel" id="inventory-panel">
         <h2>Seed &amp; Harvest Inventory <span id="basket-value" title="What the whole basket sells for today"></span></h2>
         <div id="crop-rows"></div>
+      </section>
+
+      <section class="panel" id="quests-panel">
+        <h2 id="quests-title">Season Quests</h2>
+        <div id="quest-rows"></div>
       </section>
 
       <section class="panel" id="orders-panel">

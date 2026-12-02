@@ -9,6 +9,7 @@ import { SEASON_NAMES, SEASON_NOTES, seasonOfDay } from './season-calendar.js';
 import { WEATHERS, forecastFor, weatherForDay } from './weather-forecast.js';
 import { CAN_CAPACITY, COMPOST_COST, basketValue, hasBeeSynergy } from './garden-state.js';
 import { orderProgress } from './market-orders.js';
+import { questProgress } from './season-quests.js';
 
 const TOOLS = [
   { id: 'plant', name: 'Plant', icon: '\uD83C\uDF31', key: '1–6' },
@@ -70,6 +71,9 @@ function renderInspector(state) {
     if (plot.aphids) badges.push('<span class="badge-aphid">ASH APHIDS — click to shoo</span>');
     if (hasBeeSynergy(state, index)) badges.push('<span class="badge-bee">BEE SYNERGY +15%</span>');
     if (plot.freshWater) badges.push('<span class="badge-fresh">FRESH +25%</span>');
+    if (weatherForDay(state.seed, state.year, state.day) === 'frost') {
+      badges.push(`<span class="badge-frost">${crop.hardy ? 'FROST — hardy, grows on' : stage === 4 ? 'FROST — ripe, pick it' : 'FROST — stalled tonight'}</span>`);
+    }
     if (stage === 4) badges.push(`<span class="badge-stars">${'★'.repeat(plot.quality > 0 ? plot.quality : qualityStars(plot.fertility))}</span>`);
     html = `<strong>▸ ${crop.name}</strong> · ${stage + 1}/5 ${STAGE_NAMES[stage]} · ${Math.round(plot.moisture)}% ${moistureWord(plot.moisture).toLowerCase()} · ${eta}` +
       (badges.length > 0 ? `<br>${badges.join(' ')}` : '');
@@ -174,6 +178,25 @@ function renderOrders(state) {
     .join('');
 }
 
+/** The season's three quests: label, progress bar, and the coins they pay. */
+function renderQuests(state) {
+  const season = seasonOfDay(state.day);
+  const quests = state.quests ?? [];
+  const done = quests.filter((quest) => quest.done).length;
+  document.getElementById('quests-title').innerHTML =
+    `Season Quests · ${SEASON_NAMES[season]} <span class="quest-count">${done}/3 done</span>`;
+  document.getElementById('quest-rows').innerHTML = quests
+    .map((quest) => {
+      const progress = questProgress(state, quest);
+      const pct = Math.round((progress / quest.target) * 100);
+      return `<div class="quest-row${quest.done ? ' done' : ''}">` +
+        `<span class="quest-label">${quest.done ? '✓ ' : ''}${quest.label}</span>` +
+        `<span class="quest-bar"><span style="width:${pct}%"></span></span>` +
+        `<span class="quest-meta">${progress}/${quest.target} · ${quest.reward}c</span></div>`;
+    })
+    .join('');
+}
+
 /** Refresh every panel from the state. Called after each action, not per frame. */
 export function renderHud(state) {
   const season = seasonOfDay(state.day);
@@ -188,6 +211,7 @@ export function renderHud(state) {
   renderCalendar(state);
   renderTools(state);
   renderInventory(state);
+  renderQuests(state);
   renderOrders(state);
 }
 

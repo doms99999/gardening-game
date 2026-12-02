@@ -9,6 +9,7 @@ import { DAYS_PER_YEAR, SEASON_NAMES, seasonOfDay } from './season-calendar.js';
 import { weatherForDay } from './weather-forecast.js';
 import { CAN_CAPACITY, beePairs, hasBeeSynergy } from './garden-state.js';
 import { makeOrder } from './market-orders.js';
+import { checkQuests, makeQuests } from './season-quests.js';
 
 function clampSoilPercent(value) {
   return Math.max(0, Math.min(100, value));
@@ -119,6 +120,7 @@ export function endDay(state) {
   const events = { grew: 0, ripened: [], thirsty: 0, frostStalled: 0, expired: [], aphids: null };
   state.plots.forEach((plot, index) => growPlotOvernight(state, plot, index, weather, season, events));
   settleAphids(state, events);
+  checkQuests(state);
 
   const wasLastDay = state.day >= DAYS_PER_YEAR;
   state.day = wasLastDay ? 1 : state.day + 1;
@@ -135,6 +137,8 @@ export function endDay(state) {
   if (events.frostStalled > 0) lines.push(`Frost stalled ${events.frostStalled} crop(s). Only the kale grew.`);
   if (events.aphids) lines.push(`Ash aphids settled on the ${events.aphids} — click it to shoo them off.`);
   if (beePairs(state).length > 0) lines.push('Bees worked the melon–kale beds overnight (+15% growth).');
+  for (const questLine of state.questLines ?? []) lines.push(questLine);
+  state.questLines = [];
   if (weather === 'rain') lines.push('Rain soaked every bed.');
   for (const buyer of events.expired) lines.push(`${buyer}’s order lapsed. A new one arrived.`);
   const newSeason = seasonOfDay(state.day);
@@ -149,8 +153,14 @@ export function endDay(state) {
     state.screen = 'report';
     // The new year is graded on its own work; the soil carries over, the
     // scoreboard does not.
-    state.stats = { earned: 0, planted: 0, harvested: 0, ordersFilled: 0, watered: 0, shooed: 0 };
+    state.stats = { earned: 0, planted: 0, harvested: 0, ordersFilled: 0, watered: 0, shooed: 0, composted: 0, threeStar: 0 };
     state.harvestedDays = {};
+  }
+  // The season turned: pin fresh quests against the (possibly reset)
+  // scoreboard, so their baselines never point at last season's numbers.
+  if (seasonOfDay(state.day) !== season) {
+    state.quests = makeQuests(state);
+    lines.push(`New ${SEASON_NAMES[seasonOfDay(state.day)]} quests are pinned beside the orders.`);
   }
   return lines;
 }

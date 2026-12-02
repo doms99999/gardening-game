@@ -8,6 +8,7 @@
 import { forecastFor } from './weather-forecast.js';
 import { gardenerTarget, plotRect } from './garden-scene.js';
 import { canSpoutPosition } from './gardener.js';
+import { makeQuests } from './season-quests.js';
 
 /** Find a seed whose weather matches the scene (sunny cover, frosty winter). */
 function pickSeedForWeather(day, want, forecastOffset = 0) {
@@ -79,8 +80,24 @@ function baseScene(state, day, seed) {
   state.daySummary = null;
   state.particles = [];
   state.floaters = [];
+  state.questLines = [];
   state.gardener.atBarrel = false;
   state.gardener.walkPhase = 0;
+}
+
+/**
+ * Stage the season's quests at honest mid-season progress: real stats for
+ * the year so far, baselines set so each quest reads the progress the
+ * scene claims (a completed quest is marked done, as play would leave it).
+ */
+function stageQuests(state, stats, progressByKey) {
+  Object.assign(state.stats, stats);
+  state.quests = makeQuests(state);
+  for (const quest of state.quests) {
+    const progress = progressByKey[quest.key] ?? 0;
+    quest.base = (state.stats[quest.stat] ?? 0) - progress;
+    quest.done = progress >= quest.target;
+  }
 }
 
 function stageCover(state) {
@@ -106,7 +123,11 @@ function stageCover(state) {
   state.canWater = 5;
   state.plots[15].freshWater = true;
   state.lastWateredIndex = 15;
-  state.message = 'Summer, Day 12. Bees work the melon–kale bed — and the café order is one pepper short.';
+  state.plots[10].aphids = true;
+  stageQuests(state,
+    { earned: 252, planted: 21, harvested: 14, ordersFilled: 1, watered: 26, shooed: 0, composted: 2, threeStar: 1 },
+    { earn: 212, plant: 9, water: 11 });
+  state.message = 'Summer, Day 12. Bees work the melon–kale bed — shoo the aphids off the radish; the café order is one pepper short.';
   stageDropletArc(state);
 }
 
@@ -138,6 +159,9 @@ function stageWatering(state) {
   state.canWater = 6;
   state.plots[14].freshWater = true;
   state.lastWateredIndex = 14;
+  stageQuests(state,
+    { earned: 18, planted: 9, harvested: 2, ordersFilled: 0, watered: 5, shooed: 0, composted: 0, threeStar: 0 },
+    { deliver: 0, harvest: 2, earn: 18 });
   state.message = 'Spring, Day 3. Fresh water grows +25% tonight — tomorrow’s rain finishes the job.';
   stageDropletArc(state);
 }
@@ -156,7 +180,7 @@ function stageHarvest(state) {
     [['heartberry', 0.85, 63, 62], [null, 0, 49, 30], ['moonbean', 0.3, 55, 82], ['kale', 1, 58, 74], ['pepper', 0.45, 61, 52], [null, 0, 52, 66]],
   ]);
   state.plots[4].regrowing = true;
-  state.plots[15].aphids = true;
+  state.plots[22].aphids = true;
   state.orders = [
     { id: 105, buyer: 'Madame Sorrel’s Kitchen', crop: 'moonbean', qty: 4, pay: 120, deadlineDay: 22 },
     { id: 106, buyer: 'The Night Market', crop: 'kale', qty: 4, pay: 88, deadlineDay: 25 },
@@ -165,6 +189,9 @@ function stageHarvest(state) {
   state.selectedSeed = 'moonbean';
   state.cursor = 12;
   state.canWater = 6;
+  stageQuests(state,
+    { earned: 1180, planted: 38, harvested: 41, ordersFilled: 4, watered: 47, shooed: 1, composted: 6, threeStar: 2 },
+    { water: 12, shoo: 1, compost: 3 });
   state.message = 'Autumn, Day 20. Madame Sorrel’s Moonbeans are ready — and ash aphids to shoo off the pepper.';
   const target = gardenerTarget(state);
   state.gardener.x = target.x;
@@ -195,9 +222,12 @@ function stageWinter(state) {
   ];
   state.tool = 'harvest';
   state.selectedSeed = 'kale';
-  state.cursor = 13;
+  state.cursor = 8;
   state.canWater = 7;
-  state.message = 'Winter, Day 23. Frost on the glass — the grocer’s cart waits, and autumn’s last melon ripens beside the kale.';
+  stageQuests(state,
+    { earned: 1640, planted: 52, harvested: 58, ordersFilled: 6, watered: 63, shooed: 2, composted: 9, threeStar: 3 },
+    { compost: 4, star: 0, deliver: 1 });
+  state.message = 'Winter, Day 23. Frost stalls all but the kale — the grocer’s cart waits, and autumn’s last melon ripens beside it.';
   const target = gardenerTarget(state);
   state.gardener.x = target.x;
   state.gardener.y = target.y;

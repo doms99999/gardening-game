@@ -37,7 +37,7 @@ html, body {
   padding: 5px 14px;
   background: linear-gradient(180deg, #fffdf4, var(--cream-deep));
   border-bottom: 3px solid var(--brass);
-  min-height: 52px;
+  min-height: 48px;
   flex: 0 0 auto;
 }
 
@@ -92,7 +92,7 @@ html, body {
   display: flex;
   align-items: stretch;
   gap: 10px;
-  margin: 7px 12px 0;
+  margin: 5px 12px 0;
   background: var(--cream);
   border: 2px solid var(--pine);
   border-radius: 12px;
@@ -115,7 +115,7 @@ html, body {
 .cal-group-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
 .cal-cell {
   position: relative;
-  height: 30px;
+  height: 27px;
   border-radius: 6px;
   border: 1.5px solid rgba(27,67,50,.35);
   font-size: 15px; font-weight: 800; color: var(--pine);
@@ -149,7 +149,7 @@ html, body {
   flex: 1;
   display: flex;
   gap: 12px;
-  padding: 7px 12px 6px;
+  padding: 5px 12px 6px;
   min-height: 0;
 }
 
@@ -170,9 +170,9 @@ html, body {
   background: var(--cream);
   border: 2px solid var(--brass);
   border-radius: 9px;
-  padding: 7px 12px;
+  padding: 6px 12px;
   font-size: 15px; font-weight: 600; color: var(--pine);
-  min-height: 38px;
+  min-height: 36px;
 }
 #plot-tooltip {
   position: absolute;
@@ -191,7 +191,7 @@ html, body {
 /* ---------- sidebar panels ---------- */
 #sidebar {
   flex: 1;
-  display: flex; flex-direction: column; gap: 6px;
+  display: flex; flex-direction: column; gap: 5px;
   min-width: 330px;
   overflow-y: auto;
   scrollbar-width: none;
@@ -201,14 +201,14 @@ html, body {
   background: var(--cream);
   border: 2px solid var(--pine);
   border-radius: 12px;
-  padding: 3px 10px 4px;
+  padding: 2px 10px 3px;
   box-shadow: 0 3px 10px rgba(0,0,0,.25);
 }
 .panel h2 {
   margin: 0 0 2px;
   font-family: Georgia, serif;
-  font-size: 15.5px; letter-spacing: .6px; color: var(--pine);
-  border-bottom: 2px solid var(--brass); padding-bottom: 1px;
+  font-size: 14.5px; letter-spacing: .6px; color: var(--pine);
+  border-bottom: 2px solid var(--brass); padding-bottom: 0;
 }
 .panel h3 { margin: 8px 0 5px; font-size: 13.5px; color: var(--pine-soft); letter-spacing: .4px; }
 
@@ -218,7 +218,7 @@ html, body {
   font: inherit; font-size: 12px; font-weight: 800;
   border: 2px solid var(--pine-soft); border-radius: 9px;
   background: #fffdf4; color: var(--pine);
-  padding: 4px 0; cursor: pointer; line-height: 1.2; white-space: nowrap;
+  padding: 3px 0; cursor: pointer; line-height: 1.2; white-space: nowrap;
 }
 .tool-button .tool-icon { font-size: 14px; }
 .tool-button small { font-size: 10px; opacity: .75; }
@@ -226,7 +226,7 @@ html, body {
 #seed-card {
   margin-top: 3px;
   border: 1.5px dashed var(--brass); border-radius: 9px;
-  padding: 2px 8px; font-size: 12px; line-height: 1.3; background: #fffdf4;
+  padding: 1px 8px; font-size: 11.5px; line-height: 1.28; background: #fffdf4;
 }
 #seed-card strong { font-size: 13.5px; color: var(--pine); }
 .season-dots { letter-spacing: 2px; font-size: 12px; }
@@ -234,13 +234,34 @@ html, body {
 #can-meter .can-drops { font-size: 14px; letter-spacing: 1px; }
 #inspector-chip {
   margin-top: 3px; border: 1.5px solid var(--pine-soft); border-radius: 9px;
-  padding: 2px 8px; font-size: 11.5px; line-height: 1.28; background: #eef6ee; color: var(--ink);
+  padding: 1px 8px; font-size: 11px; line-height: 1.26; background: #eef6ee; color: var(--ink);
 }
 #inspector-chip strong { color: var(--pine); font-size: 12.5px; }
 #inspector-chip .badge-aphid { background: #c0392b; color: #fff; border-radius: 5px; padding: 0 5px; font-weight: 800; font-size: 10.5px; }
 #inspector-chip .badge-bee { background: #2e6b4f; color: #fff8e7; border-radius: 5px; padding: 0 5px; font-weight: 800; font-size: 10.5px; }
 #inspector-chip .badge-fresh { background: #0f5e63; color: #fff8e7; border-radius: 5px; padding: 0 5px; font-weight: 800; font-size: 10.5px; }
 #inspector-chip .badge-stars { color: #b97e0a; font-weight: 800; font-size: 13px; letter-spacing: 1px; }
+#inspector-chip .badge-frost { background: #3d5a73; color: #eaf7ff; border-radius: 5px; padding: 0 5px; font-weight: 800; font-size: 10.5px; }
+
+/* season quests: three contracts a season, progress bar and payout each */
+.quest-count {
+  float: right; font-family: Arial, sans-serif; font-size: 11.5px; font-weight: 800;
+  background: var(--pine); color: #ffe9a8; border: 1.5px solid var(--brass);
+  border-radius: 7px; padding: 1px 7px; letter-spacing: .4px;
+}
+.quest-row {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12.5px; padding: 2px 0; line-height: 1.25;
+}
+.quest-label { flex: 0 0 158px; font-weight: 800; color: var(--pine); }
+.quest-bar {
+  flex: 1; height: 8px; background: #e7ddc2; border-radius: 99px; overflow: hidden;
+  border: 1px solid rgba(27,67,50,.25);
+}
+.quest-bar > span { display: block; height: 100%; background: var(--spring); }
+.quest-meta { font-weight: 800; color: #8a6414; white-space: nowrap; font-size: 12px; }
+.quest-row.done .quest-label { color: var(--pine-soft); }
+.quest-row.done .quest-bar > span { background: var(--brass); }
 #basket-value {
   float: right; font-family: Arial, sans-serif; font-size: 12px; font-weight: 800;
   background: var(--pine); color: #ffe9a8; border: 1.5px solid var(--brass);
@@ -252,18 +273,18 @@ html, body {
   display: flex; align-items: center; gap: 5px;
   padding: 0 4px; border-radius: 8px; font-size: 13.5px;
 }
-.crop-head { font-size: 11.5px; font-weight: 800; color: var(--pine-soft); letter-spacing: .5px; padding-bottom: 0; }
+.crop-head { font-size: 10.5px; font-weight: 800; color: var(--pine-soft); letter-spacing: .5px; padding-bottom: 0; }
 .crop-row { cursor: pointer; border: 1.5px solid transparent; }
 .crop-row:hover { background: #fdf3d0; }
 .crop-row.selected { border-color: var(--brass); background: #fdf3d0; }
-.crop-chip { width: 16px; height: 16px; border-radius: 4px; border: 2px solid rgba(27,67,50,.5); flex: 0 0 auto; }
-.row-name { font-weight: 800; color: var(--pine); width: 108px; line-height: 1.02; font-size: 14px; }
-.row-name .row-meta { display: block; font-size: 12px; color: var(--pine-soft); font-weight: 700; white-space: nowrap; }
-.row-count { font-family: Georgia, serif; font-size: 19px; font-weight: 800; color: var(--ink); width: 24px; text-align: right; }
+.crop-chip { width: 15px; height: 15px; border-radius: 4px; border: 2px solid rgba(27,67,50,.5); flex: 0 0 auto; }
+.row-name { font-weight: 800; color: var(--pine); width: 108px; line-height: 1.0; font-size: 13.5px; }
+.row-name .row-meta { display: block; font-size: 11px; color: var(--pine-soft); font-weight: 700; white-space: nowrap; }
+.row-count { font-family: Georgia, serif; font-size: 18px; font-weight: 800; color: var(--ink); width: 24px; text-align: right; }
 .row-button {
-  font: inherit; font-size: 12.5px; font-weight: 800;
+  font: inherit; font-size: 12px; font-weight: 800;
   border: 1.5px solid var(--pine-soft); border-radius: 7px;
-  background: #fff; color: var(--pine); padding: 3px 7px; cursor: pointer; white-space: nowrap;
+  background: #fff; color: var(--pine); padding: 2px 6px; cursor: pointer; white-space: nowrap;
 }
 .row-button:hover:not(:disabled) { background: var(--mint); }
 .row-button:disabled { opacity: .4; cursor: default; }
@@ -272,21 +293,21 @@ html, body {
 /* orders: big enough to read across the room — buyer, crop, count, deadline */
 .order-card {
   border: 2.5px solid var(--brass); border-radius: 11px;
-  background: #fffdf4; padding: 3px 10px 4px; margin-bottom: 3px;
-  font-size: 15px; line-height: 1.22;
+  background: #fffdf4; padding: 2px 10px 3px; margin-bottom: 2px;
+  font-size: 15px; line-height: 1.2;
 }
-.order-card .order-buyer { font-family: Georgia, serif; font-weight: 700; color: var(--pine); font-size: 17.5px; }
+.order-card .order-buyer { font-family: Georgia, serif; font-weight: 700; color: var(--pine); font-size: 16.5px; }
 .order-card .order-want { font-weight: 800; color: var(--ink); }
-.order-card .order-pay { float: right; font-family: Georgia, serif; font-weight: 700; color: #8a6414; font-size: 23px; }
+.order-card .order-pay { float: right; font-family: Georgia, serif; font-weight: 700; color: #8a6414; font-size: 21px; }
 .order-card .order-count {
   display: inline-block; font-family: Georgia, serif; font-weight: 800;
-  font-size: 21px; color: var(--pine); background: var(--mint);
+  font-size: 19px; color: var(--pine); background: var(--mint);
   border: 2px solid var(--pine-soft); border-radius: 8px; padding: 0 8px; margin-right: 6px;
 }
 .order-card.short .order-count { background: #fbe3d3; border-color: var(--terracotta); color: #8a3b1d; }
-.order-progress { height: 9px; background: #e7ddc2; border-radius: 99px; margin: 3px 0 2px; overflow: hidden; }
+.order-progress { height: 7px; background: #e7ddc2; border-radius: 99px; margin: 2px 0 2px; overflow: hidden; }
 .order-progress > div { height: 100%; background: var(--spring); }
-.order-card .order-meta { font-size: 12.5px; color: var(--pine-soft); font-weight: 700; }
+.order-card .order-meta { font-size: 12px; color: var(--pine-soft); font-weight: 700; }
 .order-card.ready { border-color: var(--pine); background: #eaf7ee; }
 .deliver-button {
   font: inherit; font-size: 12px; font-weight: 800;
