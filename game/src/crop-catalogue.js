@@ -56,6 +56,35 @@ export function stageOf(growth) {
 
 export const STAGE_NAMES = ['Seed', 'Sprout', 'Young plant', 'Budding', 'Ripe'];
 
+/** Short stage words for the per-plot label bars drawn in the beds. */
+export const STAGE_LABELS = ['Seed', 'Sprout', 'Young', 'Budding', 'RIPE'];
+
+/** Short crop names that fit a 120px plot label bar beside the stage word. */
+export const SHORT_NAMES = {
+  radish: 'Radish',
+  moonbean: 'Moonbean',
+  heartberry: 'Heartberry',
+  kale: 'Kale',
+  pepper: 'Pepper',
+  melon: 'Melon',
+};
+
+/**
+ * Harvest quality from soil richness: rich beds ripen three-star crops.
+ * Stars pay a small coin bonus at harvest, so composting before a crop
+ * ripens is worth real money, not just looks.
+ */
+export function qualityStars(fertility) {
+  if (fertility >= 75) return 3;
+  if (fertility >= 50) return 2;
+  return 1;
+}
+
+/** Coin bonus per harvested unit for a quality rating (1 star pays none). */
+export function qualityBonusPerUnit(stars) {
+  return (stars - 1) * 3;
+}
+
 /** Filled pips of five for the progress dots drawn under a plant. */
 export function progressPips(growth) {
   if (growth >= 1) return 5;

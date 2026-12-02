@@ -5,7 +5,7 @@
 // as browsers require.
 
 /** Every sound the game can ask for, by name. */
-export const SOUND_NAMES = ['plant', 'water', 'harvest', 'compost', 'coin', 'buy', 'order', 'refill', 'deny', 'dayBell', 'yearEnd'];
+export const SOUND_NAMES = ['plant', 'water', 'harvest', 'compost', 'coin', 'buy', 'order', 'refill', 'deny', 'shoo', 'dayBell', 'yearEnd'];
 
 let ctx = null;
 let muted = false;
@@ -95,6 +95,10 @@ const SOUNDS = {
   },
   deny() {
     tone(150, { type: 'square', dur: 0.09, gain: 0.07 });
+  },
+  shoo() {
+    noiseBurst({ dur: 0.18, gain: 0.1, from: 1800, to: 500 });
+    tone(720, { dur: 0.08, gain: 0.06, slideTo: 980, delay: 0.05 });
   },
   dayBell() {
     tone(523, { dur: 0.5, gain: 0.13 });

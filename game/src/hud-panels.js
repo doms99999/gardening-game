@@ -4,10 +4,10 @@
 // seed cards show each crop's schedule and favourite seasons, order cards
 // show their progress — so the depth of the garden can be read at a glance.
 
-import { CROPS, CROP_BY_ID, STAGE_NAMES, sellPriceToday, stageOf } from './crop-catalogue.js';
+import { CROPS, CROP_BY_ID, STAGE_NAMES, qualityStars, sellPriceToday, stageOf } from './crop-catalogue.js';
 import { SEASON_NAMES, SEASON_NOTES, seasonOfDay } from './season-calendar.js';
 import { WEATHERS, forecastFor, weatherForDay } from './weather-forecast.js';
-import { CAN_CAPACITY, COMPOST_COST } from './garden-state.js';
+import { CAN_CAPACITY, COMPOST_COST, basketValue, hasBeeSynergy } from './garden-state.js';
 import { orderProgress } from './market-orders.js';
 
 const TOOLS = [
@@ -42,7 +42,39 @@ export function plotTooltipHtml(state, index) {
   const stage = stageOf(plot.growth);
   const eta = stage === 4 ? 'Ready to harvest!' : `About ${Math.max(1, Math.ceil((1 - plot.growth) * crop.days))} day(s) to ripe`;
   const regrow = plot.regrowing ? '<br>Fruiting again after its last pick.' : '';
-  return `<strong>${crop.name}</strong> — ${STAGE_NAMES[stage]}<br>${soil}<br>${eta}${regrow}`;
+  const extras = [];
+  if (plot.aphids) extras.push('ASH APHIDS: growth at 60% — click to shoo.');
+  if (hasBeeSynergy(state, index)) extras.push('Bees at work: +15% growth (melon–kale pair).');
+  if (plot.freshWater) extras.push('Freshly watered: +25% growth tonight.');
+  if (stage === 4) extras.push(`Quality ${'★'.repeat(plot.quality > 0 ? plot.quality : qualityStars(plot.fertility))} from this soil.`);
+  const extra = extras.length > 0 ? `<br>${extras.join('<br>')}` : '';
+  return `<strong>${crop.name}</strong> — ${STAGE_NAMES[stage]}<br>${soil}<br>${eta}${regrow}${extra}`;
+}
+
+/**
+ * The inspector chip: the selected bed's vital signs in one line — stage,
+ * moisture, soil, days to ripe, and any live system (bees, aphids, fresh
+ * water, quality) acting on it.
+ */
+function renderInspector(state) {
+  const index = state.cursor;
+  const plot = state.plots[index];
+  let html;
+  if (!plot.crop) {
+    html = `<strong>▸ Fallow bed</strong> · ${Math.round(plot.moisture)}% ${moistureWord(plot.moisture).toLowerCase()} · ${fertilityWord(plot.fertility)} soil · resting +4/d`;
+  } else {
+    const crop = CROP_BY_ID[plot.crop];
+    const stage = stageOf(plot.growth);
+    const eta = stage === 4 ? 'ripe now' : `${Math.max(1, Math.ceil((1 - plot.growth) * crop.days))}d left`;
+    const badges = [];
+    if (plot.aphids) badges.push('<span class="badge-aphid">ASH APHIDS — click to shoo</span>');
+    if (hasBeeSynergy(state, index)) badges.push('<span class="badge-bee">BEE SYNERGY +15%</span>');
+    if (plot.freshWater) badges.push('<span class="badge-fresh">FRESH +25%</span>');
+    if (stage === 4) badges.push(`<span class="badge-stars">${'★'.repeat(plot.quality > 0 ? plot.quality : qualityStars(plot.fertility))}</span>`);
+    html = `<strong>▸ ${crop.name}</strong> · ${stage + 1}/5 ${STAGE_NAMES[stage]} · ${Math.round(plot.moisture)}% ${moistureWord(plot.moisture).toLowerCase()} · ${eta}` +
+      (badges.length > 0 ? `<br>${badges.join(' ')}` : '');
+  }
+  document.getElementById('inspector-chip').innerHTML = html;
 }
 
 const SEASON_GROUP_NOTES = {
@@ -96,10 +128,12 @@ function renderTools(state) {
   document.getElementById('can-meter').innerHTML =
     `Watering can <span class="can-drops">${drops}</span> ${state.canWater}/${CAN_CAPACITY}` +
     (state.canWater === 0 ? ' — refill at the barrel (R)' : '');
+  renderInspector(state);
 }
 
 function renderInventory(state) {
   const season = seasonOfDay(state.day);
+  document.getElementById('basket-value').textContent = `BASKET ${basketValue(state)}c`;
   const head = `<div class="crop-head"><span style="width:14px"></span><span style="width:96px">CROP</span><span style="width:100px;text-align:center">SEEDS</span><span style="flex:1;text-align:center">BASKET</span></div>`;
   const rows = CROPS.map((crop, i) => {
     const selected = state.selectedSeed === crop.id && state.tool === 'plant' ? ' selected' : '';

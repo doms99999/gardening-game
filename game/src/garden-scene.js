@@ -4,9 +4,10 @@
 // at a glance. The beds are the hero of the frame; the glass stays thin at
 // the edges so nothing crosses the crops.
 
-import { stageOf, progressPips } from './crop-catalogue.js';
+import { SHORT_NAMES, STAGE_LABELS, progressPips, qualityStars, stageOf } from './crop-catalogue.js';
 import { SEASON_NAMES, SEASON_SKIES, seasonOfDay } from './season-calendar.js';
 import { weatherForDay } from './weather-forecast.js';
+import { beePairs } from './garden-state.js';
 import { drawPlant } from './plant-art.js';
 import { drawGardener } from './gardener.js';
 import { drawFx } from './feedback-fx.js';
@@ -355,18 +356,69 @@ function drawPlot(ctx, state, index, t) {
     if (plot.crop === 'moonbean') scale = Math.min(scale, 1.32);
     if (stage === 4) scale *= 1.12;
     const wilt = plot.moisture < 20 && stage < 4;
-    drawPlant(ctx, plot.crop, stage, r.cx, r.y + r.h - 16, scale, wilt);
+    const baseY = r.y + r.h - 18;
+    drawPlant(ctx, plot.crop, stage, r.cx, baseY, scale, wilt);
+    // Stage dots ride top-centre, small enough to leave the plant its silhouette.
     const pips = progressPips(plot.growth);
     for (let i = 0; i < 5; i += 1) {
       ctx.beginPath();
-      ctx.arc(r.cx - 22 + i * 11, r.y + r.h - 6, 3.4, 0, Math.PI * 2);
+      ctx.arc(r.cx - 19 + i * 9.5, r.y + 11, 3.2, 0, Math.PI * 2);
       if (i < pips) {
         ctx.fillStyle = stage === 4 ? '#e9a13b' : '#3e8e4f';
         ctx.fill();
       } else {
-        ctx.strokeStyle = 'rgba(255,248,231,0.75)';
+        ctx.strokeStyle = 'rgba(255,248,231,0.8)';
         ctx.lineWidth = 1.2;
         ctx.stroke();
+      }
+    }
+    if (plot.aphids) {
+      ctx.fillStyle = '#8a8f7a';
+      ctx.strokeStyle = 'rgba(50,54,38,0.7)';
+      ctx.lineWidth = 1;
+      for (const [ox, oy] of [[-17, -16], [11, -25], [20, -9]]) {
+        ctx.beginPath();
+        ctx.ellipse(r.cx + ox, baseY + oy, 3.4, 2.4, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      const tagW = 80;
+      ctx.fillStyle = '#c0392b';
+      ctx.strokeStyle = '#7b241c';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(r.cx - tagW / 2, r.y + 18, tagW, 14, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff8e7';
+      ctx.font = '800 9.5px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ASH APHIDS!', r.cx, r.y + 28.5);
+      ctx.textAlign = 'left';
+    }
+    if (seasonOfDay(state.day) === 'winter' && plot.crop === 'moonbean' && stage >= 2) {
+      ctx.strokeStyle = 'rgba(234,247,255,0.85)';
+      ctx.lineWidth = 1.6;
+      const crossY = baseY - 58 * scale * 0.55;
+      ctx.beginPath();
+      ctx.moveTo(r.cx - 13 * scale, crossY);
+      ctx.lineTo(r.cx + 13 * scale, crossY);
+      ctx.stroke();
+      ctx.fillStyle = '#eaf7ff';
+      for (const [ox, oy] of [[-15, 15], [9, 9], [18, 23]]) {
+        const sx = r.cx + ox;
+        const sy = r.y + oy;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 4);
+        ctx.lineTo(sx + 1.2, sy - 1.2);
+        ctx.lineTo(sx + 4, sy);
+        ctx.lineTo(sx + 1.2, sy + 1.2);
+        ctx.lineTo(sx, sy + 4);
+        ctx.lineTo(sx - 1.2, sy + 1.2);
+        ctx.lineTo(sx - 4, sy);
+        ctx.lineTo(sx - 1.2, sy - 1.2);
+        ctx.closePath();
+        ctx.fill();
       }
     }
     if (wilt) {
@@ -384,24 +436,6 @@ function drawPlot(ctx, state, index, t) {
       ctx.font = '800 12px Arial, sans-serif';
       ctx.fillText('!', bx + 3, by + 4.5);
     }
-    if (stage === 4) {
-      ctx.save();
-      ctx.translate(r.x + r.w - 26, r.y + 13);
-      ctx.rotate(0.06);
-      ctx.fillStyle = '#e9a13b';
-      ctx.strokeStyle = '#8a6414';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.roundRect(-21, -9, 42, 17, 5);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#fff8e7';
-      ctx.font = '800 11.5px Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('RIPE', 0, 4.5);
-      ctx.restore();
-      ctx.textAlign = 'left';
-    }
     if (stage === 4 && Math.sin(t * 2.2 + index * 1.7) > 0.55) {
       ctx.fillStyle = 'rgba(255,205,66,0.9)';
       const sx = r.cx + 20;
@@ -418,7 +452,222 @@ function drawPlot(ctx, state, index, t) {
       ctx.closePath();
       ctx.fill();
     }
+  } else {
+    if (seasonOfDay(state.day) === 'winter') {
+      ctx.fillStyle = 'rgba(246,251,255,0.94)';
+      ctx.beginPath();
+      ctx.roundRect(r.x + 4, r.y + 3, r.w - 8, 12, 6);
+      ctx.fill();
+      for (const [ox, oy] of [[26, 24], [r.w / 2, 27], [r.w - 28, 23]]) {
+        ctx.beginPath();
+        ctx.arc(r.x + ox, r.y + oy, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   }
+}
+
+/**
+ * Label bars for every plot, drawn after all plants: tall crops overflow
+ * into the plot above, and the name tag must never be painted over.
+ */
+function drawPlotLabels(ctx, state) {
+  const winter = seasonOfDay(state.day) === 'winter';
+  state.plots.forEach((plot, index) => {
+    const r = plotRect(index);
+    if (plot.crop) {
+      const stage = stageOf(plot.growth);
+      const stars = stage === 4 ? (plot.quality > 0 ? plot.quality : qualityStars(plot.fertility)) : 0;
+      drawLabelBar(ctx, r, SHORT_NAMES[plot.crop], STAGE_LABELS[stage], stage === 4 ? '#c2571b' : '#2e6b4f', stars);
+      if (stage === 4) {
+        // The RIPE ribbon rides with the tags, over the gardener's basket.
+        ctx.save();
+        ctx.translate(r.x + r.w - 26, r.y + 13);
+        ctx.rotate(0.06);
+        ctx.fillStyle = '#e9a13b';
+        ctx.strokeStyle = '#8a6414';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(-21, -9, 42, 17, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff8e7';
+        ctx.font = '800 11.5px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('RIPE', 0, 4.5);
+        ctx.restore();
+        ctx.textAlign = 'left';
+      }
+    } else {
+      drawLabelBar(ctx, r, 'Resting', `${soilWord(plot.fertility)} soil`, '#6b5636', 0, winter);
+    }
+  });
+}
+
+function soilWord(fertility) {
+  return fertility >= 66 ? 'Rich' : fertility >= 33 ? 'Fair' : fertility >= 12 ? 'Tired' : 'Spent';
+}
+
+/**
+ * The cream name tag along a plot's foot: crop and stage in words, so every
+ * bed names itself even shrunk to a thumbnail. Ripe crops carry their
+ * quality stars on the tag itself, keeping the plant's silhouette clean.
+ */
+function drawLabelBar(ctx, r, name, stageText, stageColor, stars = 0, icy = false) {
+  const starText = stars > 0 ? ` ${'★'.repeat(stars)}` : '';
+  const full = `${name} · ${stageText}${starText}`;
+  ctx.font = '800 9.5px Arial, sans-serif';
+  if (ctx.measureText(full).width > r.w - 18) ctx.font = '800 8.5px Arial, sans-serif';
+  // A content-sized pill, not a full-width strip: the plant keeps the plot.
+  const pillW = Math.min(r.w - 6, ctx.measureText(full).width + 12);
+  ctx.fillStyle = icy ? 'rgba(230,241,248,0.96)' : 'rgba(255,248,231,0.95)';
+  ctx.strokeStyle = icy ? 'rgba(61,90,115,0.75)' : 'rgba(27,67,50,0.55)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.roundRect(r.x + 3, r.y + r.h - 15, pillW, 12, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#1b4332';
+  ctx.fillText(name, r.x + 8, r.y + r.h - 5.5);
+  const nameW = ctx.measureText(name).width;
+  ctx.fillStyle = icy ? '#3d5a73' : stageColor;
+  ctx.fillText(` · ${stageText}`, r.x + 8 + nameW, r.y + r.h - 5.5);
+  if (stars > 0) {
+    const stageW = ctx.measureText(` · ${stageText}`).width;
+    ctx.fillStyle = '#d98e04';
+    ctx.fillText(starText, r.x + 8 + nameW + stageW, r.y + r.h - 5.5);
+  }
+}
+
+function drawBee(ctx, x, y, flap) {
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  ctx.beginPath();
+  ctx.ellipse(x - 1, y - 5, 5.5 * flap + 2, 3, -0.5, 0, Math.PI * 2);
+  ctx.ellipse(x + 3, y - 5, 5.5 * flap + 2, 3, 0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f2c230';
+  ctx.strokeStyle = 'rgba(90,60,0,0.65)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.ellipse(x, y, 7.5, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = '#3a2c08';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x - 2, y - 4.2);
+  ctx.lineTo(x - 2, y + 4.2);
+  ctx.moveTo(x + 2.4, y - 4.4);
+  ctx.lineTo(x + 2.4, y + 4.4);
+  ctx.stroke();
+}
+
+/** Bees over every working melon–kale pair, with their synergy tag. */
+function drawBees(ctx, state, t) {
+  beePairs(state).forEach(([a, b], pairIndex) => {
+    const ra = plotRect(a);
+    const rb = plotRect(b);
+    const mx = (ra.cx + rb.cx) / 2;
+    const topY = Math.min(ra.y, rb.y);
+    ctx.font = '800 9.5px Arial, sans-serif';
+    const tagText = 'BEE SYNERGY +15%';
+    const tagW = ctx.measureText(tagText).width + 16;
+    ctx.fillStyle = '#2e6b4f';
+    ctx.strokeStyle = '#c49a3c';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(mx - tagW / 2, topY + 32, tagW, 15, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fff8e7';
+    ctx.textAlign = 'center';
+    ctx.fillText(tagText, mx, topY + 42.5);
+    ctx.textAlign = 'left';
+    for (let k = 0; k < 3; k += 1) {
+      const ang = t * 1.6 + k * 2.09 + pairIndex * 1.3;
+      const bx = mx + Math.cos(ang) * 36;
+      const by = topY + 52 + Math.sin(ang * 1.35) * 4;
+      drawBee(ctx, bx, by, Math.abs(Math.sin(t * 11 + k * 2)) * 0.4 + 0.6);
+    }
+  });
+}
+
+/** The watering callout over the bed that just drank. */
+function drawWateringBanner(ctx, state) {
+  const index = state.plots.findIndex((plot, i) => plot.freshWater && plot.moisture >= 90
+    && (state.frozen || (state.lastWateredIndex === i && state.gardener.toolAnim > 0.08)));
+  if (index < 0) return;
+  const r = plotRect(index);
+  const plot = state.plots[index];
+  const text = `WATERED! · MOISTURE ${Math.round(plot.moisture)}% · +25% GROWTH`;
+  ctx.font = '800 11.5px Arial, sans-serif';
+  const w = ctx.measureText(text).width + 24;
+  // Shifted right of the plot centre so the gardener, who stands left of the
+  // bed pouring, never covers the words.
+  const x = Math.max(8, Math.min(CANVAS_W - 8 - w, r.cx + 120 - w / 2));
+  const y = r.y + 2;
+  ctx.fillStyle = '#0f5e63';
+  ctx.strokeStyle = '#c49a3c';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, 19, 9);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fff8e7';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, x + w / 2, y + 13.5);
+  ctx.textAlign = 'left';
+}
+
+/** The grocer's cart waits by the door through winter, crates loaded. */
+function drawGrocerCart(ctx, state) {
+  if (seasonOfDay(state.day) !== 'winter') return;
+  ctx.save();
+  ctx.translate(22, 518);
+  ctx.scale(1.28, 1.28);
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.beginPath();
+  ctx.ellipse(46, 42, 52, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#6e4a26';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(86, 22);
+  ctx.lineTo(104, 10);
+  ctx.stroke();
+  ctx.fillStyle = '#8a6b45';
+  ctx.fillRect(0, 20, 88, 7);
+  ctx.fillStyle = '#4e3822';
+  for (const wx of [16, 72]) {
+    ctx.beginPath();
+    ctx.arc(wx, 34, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c49a3c';
+    ctx.beginPath();
+    ctx.arc(wx, 34, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#4e3822';
+  }
+  const crates = [[2, '#bfe9e4'], [31, '#7b4fa6'], [60, '#e88ca0']];
+  for (const [cx, color] of crates) {
+    ctx.fillStyle = '#a4713f';
+    ctx.strokeStyle = '#6e4a26';
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(cx, 6, 26, 15);
+    ctx.strokeRect(cx, 6, 26, 15);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(cx + 13, 5, 8, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#1b4332';
+  ctx.fillRect(28, 21, 34, 11);
+  ctx.fillStyle = '#fff8e7';
+  ctx.font = '700 8px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GROCER', 45, 29.5);
+  ctx.textAlign = 'left';
+  ctx.restore();
 }
 
 function drawBarrel(ctx, state) {
@@ -519,6 +768,7 @@ export function drawGarden(ctx, state, view) {
     for (let within = 0; within < 6; within += 1) drawPlot(ctx, state, bed * 6 + within, t);
   }
   drawBarrel(ctx, state);
+  drawGrocerCart(ctx, state);
   if (view.hover >= 0 && view.hover !== state.cursor) {
     const r = plotRect(view.hover);
     ctx.strokeStyle = 'rgba(255,255,255,0.85)';
@@ -536,9 +786,13 @@ export function drawGarden(ctx, state, view) {
   const target = gardenerTarget(state);
   const walkPhase = state.gardener.walkPhase ?? 0;
   drawGardener(ctx, state, state.gardener.x || target.x, state.gardener.y || target.y, walkPhase);
+  drawBees(ctx, state, t);
+  // Name tags ride over the gardener so no label text is ever truncated.
+  drawPlotLabels(ctx, state);
   drawButterflies(ctx, state, t);
   drawWeatherEffects(ctx, state, t);
   drawFx(ctx, state);
+  drawWateringBanner(ctx, state);
   drawGlass(ctx, state);
   drawShelfAndSign(ctx, state);
   if (state.dayFade > 0) {

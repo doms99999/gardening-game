@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glasshouse Almanac — a make.fun gardening game</title>
+<title>Glasshouse Almanac — a make.fun gardening game · bees, frost, café orders, 28-day almanac</title>
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -43,6 +43,7 @@
             <li><strong>Plant</strong> with keys 1&ndash;6, <strong>water</strong> with Q, <strong>harvest</strong> with E &mdash; or click a plot.</li>
             <li>Soil keeps its water and richness overnight. Dry, tired beds grow slowly.</li>
             <li>In-season harvests sell for half as much again. Orders pay double.</li>
+            <li>Bees favour melon beside kale; rich soil ripens &#9733;&#9733;&#9733; crops. Shoo the ash aphids.</li>
             <li>End the day with Enter. Reach the year's end rich.</li>
           </ul>
           <button id="play-button" type="button">Start the year</button>
@@ -67,6 +68,8 @@
             <li><strong>Soil:</strong> harvests tire a plot. Compost restores it; resting plots recover slowly on their own.</li>
             <li><strong>Seasons:</strong> each crop has a favourite season (grows faster, sells +50%) and a hard one. The calendar shows the next three days of weather &mdash; frost stops all but Velvet Kale.</li>
             <li><strong>Orders:</strong> market buyers pay double for set harvests by a deadline. Deliver from the orders panel.</li>
+            <li><strong>Bees &amp; pests:</strong> plant Glass Melon beside Velvet Kale and bees speed both by 15% (they rest in winter). Ash aphids may settle overnight and slow a crop to 60% &mdash; click the bed to shoo them off. A fresh watering grows +25% tonight.</li>
+            <li><strong>Quality:</strong> rich soil ripens &#9733;&#9733;&#9733; crops that pay a coin bonus at harvest. Compost before a crop ripens to lift its stars.</li>
             <li><strong>Day end:</strong> Enter or the End Day button. Crops grow overnight; the year ends after Winter's last day.</li>
           </ul>
           <button id="help-close-button" type="button">Back to the garden</button>
@@ -80,10 +83,11 @@
         <div id="tool-buttons"></div>
         <div id="seed-card"></div>
         <div id="can-meter" aria-label="Watering can level"></div>
+        <div id="inspector-chip" aria-label="Selected bed inspector"></div>
       </section>
 
       <section class="panel" id="inventory-panel">
-        <h2>Seed &amp; Harvest Inventory</h2>
+        <h2>Seed &amp; Harvest Inventory <span id="basket-value" title="What the whole basket sells for today"></span></h2>
         <div id="crop-rows"></div>
       </section>
 

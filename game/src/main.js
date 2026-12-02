@@ -62,6 +62,10 @@ function fxForResult(result, plotIndex) {
       const spout = canSpoutPosition(state, state.gardener.x, state.gardener.y);
       spawnWaterDroplets(state, spout.x, spout.y, 20);
     }
+    if (result.fx === 'shoo') {
+      spawnSoilPuffs(state, r.cx, r.y + r.h - 20);
+      spawnFloater(state, r.cx, r.y - 14, 'Shooed!', '#c0392b');
+    }
   }
   if (result.coins) spawnFloater(state, 440, 70, `+${result.coins}c`, '#8a6414');
 }
