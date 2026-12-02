@@ -43,13 +43,13 @@ function stageDropletArc(state) {
   state.gardener.toolAnim = 1;
   const spout = canSpoutPosition(state, target.x, target.y);
   const plot = plotRect(state.cursor);
-  for (let i = 0; i < 8; i += 1) {
-    const t = i / 7;
+  for (let i = 0; i < 13; i += 1) {
+    const t = i / 12;
     state.particles.push({
       kind: 'drop',
-      x: spout.x + (plot.cx - spout.x) * t + (i % 2 === 0 ? -3 : 3),
-      y: spout.y + (plot.cy - spout.y) * t * t + Math.sin(t * Math.PI) * -10,
-      vx: 0, vy: 0, life: 0.12, maxLife: 1, size: 4.2 + (i % 3) * 0.8,
+      x: spout.x + (plot.cx - spout.x) * t + (i % 2 === 0 ? -4 : 4),
+      y: spout.y + (plot.cy - spout.y) * t * t + Math.sin(t * Math.PI) * -12,
+      vx: 0, vy: 0, life: 0.12, maxLife: 1, size: 5.2 + (i % 3) * 1.1,
     });
   }
 }
@@ -88,8 +88,8 @@ function stageCover(state) {
   state.harvest = { radish: 4, moonbean: 0, heartberry: 3, kale: 0, pepper: 2, melon: 1 };
   state.harvestedDays = { 9: true, 11: true };
   setBeds(state, [
-    [['melon', 1, 82, 78], ['melon', 0.78, 74, 70], ['pepper', 1, 68, 64], ['pepper', 0.8, 60, 58], ['heartberry', 1, 72, 66], ['heartberry', 0.5, 55, 60]],
-    [['moonbean', 0.75, 58, 82], ['moonbean', 0.5, 64, 76], ['kale', 0.45, 48, 70], ['radish', 1, 66, 62], ['radish', 0.25, 52, 68], ['pepper', 1, 70, 60]],
+    [['melon', 1, 82, 78], ['kale', 0.85, 74, 72], ['pepper', 1, 68, 64], ['melon', 0.78, 70, 70], ['heartberry', 1, 72, 66], ['pepper', 0.8, 60, 58]],
+    [['moonbean', 0.75, 58, 82], ['moonbean', 0.5, 64, 76], ['heartberry', 0.5, 55, 60], ['radish', 1, 66, 62], ['radish', 0.25, 52, 68], ['pepper', 1, 70, 60]],
     [['heartberry', 1, 76, 72], ['radish', 0.8, 62, 58], ['kale', 0.2, 44, 64], ['melon', 0.72, 16, 66], ['moonbean', 0.3, 57, 80], [null, 0, 12, 38]],
     [['kale', 0.8, 54, 74], ['pepper', 0.5, 63, 56], ['radish', 1, 69, 60], ['heartberry', 0.85, 71, 68], ['moonbean', 1, 66, 84], ['kale', 0.05, 55, 88]],
   ]);
@@ -169,28 +169,33 @@ function stageHarvest(state) {
 }
 
 function stageWinter(state) {
-  baseScene(state, 26, pickSeedForWeather(26, 'frost'));
+  baseScene(state, 23, pickSeedForWeather(23, 'frost'));
   state.animTime = 2.6;
   state.coins = 518;
   state.seeds = { radish: 2, moonbean: 1, heartberry: 0, kale: 4, pepper: 0, melon: 0 };
   state.harvest = { radish: 1, moonbean: 2, heartberry: 0, kale: 5, pepper: 0, melon: 0 };
-  state.harvestedDays = { 6: true, 11: true, 15: true, 18: true, 20: true, 23: true, 25: true };
+  state.harvestedDays = { 6: true, 11: true, 15: true, 18: true, 20: true, 22: true };
   setBeds(state, [
-    [['kale', 1, 58, 76], ['kale', 0.85, 55, 74], ['kale', 1, 60, 78], ['kale', 0.5, 52, 72], ['kale', 0.3, 50, 70], ['kale', 0.8, 57, 75]],
-    [['radish', 0.45, 15, 66], ['kale', 0.65, 54, 73], ['kale', 1, 59, 77], ['moonbean', 0.4, 15, 84], ['kale', 0.85, 56, 74], ['kale', 0.65, 54, 73]],
-    [['kale', 0.85, 57, 75], ['kale', 1, 61, 79], ['kale', 0.5, 53, 71], ['kale', 1, 58, 76], ['kale', 0.3, 51, 69], ['radish', 0.25, 15, 64]],
-    [['kale', 0.55, 52, 72], ['kale', 0.7, 55, 74], [null, 0, 48, 88], ['kale', 0.9, 59, 77], ['kale', 0.4, 52, 72], [null, 0, 53, 85]],
+    [['melon', 1, 66, 76], ['kale', 1, 60, 78], ['kale', 0.85, 56, 74], ['kale', 1, 61, 79], ['radish', 0.45, 15, 66], ['kale', 0.5, 52, 72]],
+    [['kale', 0.65, 54, 73], ['moonbean', 0.4, 15, 84], ['kale', 1, 59, 77], ['kale', 0.85, 56, 74], ['heartberry', 0.7, 30, 68], ['kale', 0.3, 50, 70]],
+    [['kale', 0.85, 57, 75], ['kale', 1, 61, 79], [null, 0, 48, 88], ['kale', 1, 58, 76], ['radish', 0.25, 15, 64], ['kale', 0.55, 52, 72]],
+    [['kale', 0.7, 55, 74], [null, 0, 53, 85], ['kale', 0.9, 59, 77], ['kale', 0.4, 52, 72], ['moonbean', 0.3, 18, 82], ['kale', 1, 60, 78]],
   ]);
   state.orders = [
     { id: 107, buyer: 'The Glasshouse Tea Room', crop: 'kale', qty: 6, pay: 204, deadlineDay: 28 },
-    { id: 108, buyer: 'Bramble & Sons Grocers', crop: 'moonbean', qty: 3, pay: 60, deadlineDay: 28 },
+    { id: 108, buyer: 'Bramble & Sons Grocers', crop: 'melon', qty: 1, pay: 84, deadlineDay: 24 },
   ];
-  state.tool = 'water';
+  state.tool = 'harvest';
   state.selectedSeed = 'kale';
-  state.cursor = 14;
+  state.cursor = 13;
   state.canWater = 7;
-  state.message = 'Winter, Day 26. Frost on the glass, kale in every bed — two days to the year’s end.';
-  stageDropletArc(state);
+  state.message = 'Winter, Day 23. First frost on the glass — autumn’s last melon ripens beside the kale.';
+  const target = gardenerTarget(state);
+  state.gardener.x = target.x;
+  state.gardener.y = target.y;
+  state.gardener.facing = 1;
+  state.gardener.toolAnim = 0.6;
+  stageSparkles(state, 0);
 }
 
 const SCENES = {

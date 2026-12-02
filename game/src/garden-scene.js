@@ -189,11 +189,11 @@ function drawGlass(ctx, state) {
   }
   if (season === 'winter') {
     for (const [cx, cy] of [[0, 0], [880, 0], [0, 168], [880, 168]]) {
-      const frost = ctx.createRadialGradient(cx, cy, 6, cx, cy, 210);
-      frost.addColorStop(0, 'rgba(255,255,255,0.85)');
+      const frost = ctx.createRadialGradient(cx, cy, 6, cx, cy, 150);
+      frost.addColorStop(0, 'rgba(255,255,255,0.5)');
       frost.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = frost;
-      ctx.fillRect(Math.min(cx, 670), Math.min(cy, 20), 210, 210);
+      ctx.fillRect(Math.min(cx, 730), Math.min(cy, 20), 150, 150);
     }
     ctx.strokeStyle = 'rgba(255,255,255,0.7)';
     ctx.lineWidth = 1.4;
@@ -351,8 +351,9 @@ function drawPlot(ctx, state, index, t) {
   for (let i = 0; i < 3; i += 1) leafPip(ctx, r.x + r.w - 12 - i * 13, r.y + 11, i < leaves);
   if (plot.crop) {
     const stage = stageOf(plot.growth);
-    let scale = r.bed < 2 ? 1.22 : 1.35;
-    if (plot.crop === 'moonbean') scale = Math.min(scale, 1.15);
+    let scale = r.bed < 2 ? 1.52 : 1.66;
+    if (plot.crop === 'moonbean') scale = Math.min(scale, 1.32);
+    if (stage === 4) scale *= 1.12;
     const wilt = plot.moisture < 20 && stage < 4;
     drawPlant(ctx, plot.crop, stage, r.cx, r.y + r.h - 16, scale, wilt);
     const pips = progressPips(plot.growth);
@@ -382,6 +383,24 @@ function drawPlot(ctx, state, index, t) {
       ctx.fillStyle = '#c0392b';
       ctx.font = '800 12px Arial, sans-serif';
       ctx.fillText('!', bx + 3, by + 4.5);
+    }
+    if (stage === 4) {
+      ctx.save();
+      ctx.translate(r.x + r.w - 26, r.y + 13);
+      ctx.rotate(0.06);
+      ctx.fillStyle = '#e9a13b';
+      ctx.strokeStyle = '#8a6414';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-21, -9, 42, 17, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff8e7';
+      ctx.font = '800 11.5px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('RIPE', 0, 4.5);
+      ctx.restore();
+      ctx.textAlign = 'left';
     }
     if (stage === 4 && Math.sin(t * 2.2 + index * 1.7) > 0.55) {
       ctx.fillStyle = 'rgba(255,205,66,0.9)';

@@ -45,22 +45,33 @@ export function plotTooltipHtml(state, index) {
   return `<strong>${crop.name}</strong> — ${STAGE_NAMES[stage]}<br>${soil}<br>${eta}${regrow}`;
 }
 
+const SEASON_GROUP_NOTES = {
+  spring: 'radish & berry race',
+  summer: 'melon & pepper pay',
+  autumn: 'moonbeans feed soil',
+  winter: 'kale carries on',
+};
+
 function renderCalendar(state) {
-  const grid = document.getElementById('calendar-grid');
+  const groups = document.getElementById('calendar-groups');
   const forecast = forecastFor(state.seed, state.year, state.day);
   let html = '';
-  for (let day = 1; day <= 28; day += 1) {
-    const season = seasonOfDay(day);
-    const classes = ['cal-cell', season];
-    if (day < state.day) classes.push('past');
-    if (day === state.day) classes.push('today');
-    let wx = '';
-    const offset = day - state.day;
-    if (offset >= 0 && offset < 3) wx = `<span class="cal-wx">${WEATHERS[forecast[offset]].icon}</span>`;
-    const harvested = state.harvestedDays[day] ? '<span class="cal-harvest">&#10003;</span>' : '';
-    html += `<div class="${classes.join(' ')}" title="Day ${day} — ${SEASON_NAMES[season]}">${day}${harvested}${wx}</div>`;
+  for (const season of ['spring', 'summer', 'autumn', 'winter']) {
+    const firstDay = ['spring', 'summer', 'autumn', 'winter'].indexOf(season) * 7 + 1;
+    let cells = '';
+    for (let day = firstDay; day < firstDay + 7; day += 1) {
+      const classes = ['cal-cell', season];
+      if (day < state.day) classes.push('past');
+      if (day === state.day) classes.push('today');
+      let wx = '';
+      const offset = day - state.day;
+      if (offset >= 0 && offset < 3) wx = `<span class="cal-wx">${WEATHERS[forecast[offset]].icon}</span>`;
+      const harvested = state.harvestedDays[day] ? '<span class="cal-harvest">&#10003;</span>' : '';
+      cells += `<div class="${classes.join(' ')}" title="Day ${day} — ${SEASON_NAMES[season]}">${day}${harvested}${wx}</div>`;
+    }
+    html += `<div class="cal-group"><div class="cal-group-name">${SEASON_NAMES[season].toUpperCase()} <span class="cal-group-note">${SEASON_GROUP_NOTES[season]}</span></div><div class="cal-group-days">${cells}</div></div>`;
   }
-  grid.innerHTML = html;
+  groups.innerHTML = html;
   const line = document.getElementById('forecast-line');
   line.innerHTML = forecast
     .map((key, i) => {
@@ -115,12 +126,15 @@ function renderOrders(state) {
       const ready = have >= order.qty;
       const daysLeft = order.deadlineDay - state.day;
       const pct = Math.round((have / order.qty) * 100);
-      return `<div class="order-card${ready ? ' ready' : ''}">` +
+      const shortBy = order.qty - have;
+      return `<div class="order-card${ready ? ' ready' : ' short'}">` +
         `<span class="order-pay">${order.pay}c</span>` +
-        `<span class="order-buyer">${order.buyer}</span> wants <strong>${order.qty} × ${crop.name}</strong> by D${order.deadlineDay}` +
+        `<span class="order-buyer">${order.buyer}</span><br>` +
+        `<span class="order-want">${order.qty} × ${crop.name}</span> by Day ${order.deadlineDay}` +
         `<div class="order-progress"><div style="width:${pct}%"></div></div>` +
         (ready ? `<button type="button" class="deliver-button" data-action="deliver" data-order="${order.id}">Deliver ${order.pay}c</button>` : '') +
-        `<span class="order-meta">Basket: ${have}/${order.qty} · ${daysLeft <= 0 ? 'due today!' : `${daysLeft} day(s) left`} · pays double</span>` +
+        `<span class="order-count">${have}/${order.qty}</span>` +
+        `<span class="order-meta">${ready ? 'ready — pays double' : `${shortBy} short · ${daysLeft <= 0 ? 'due today!' : `${daysLeft} day(s) left`} · pays double`}</span>` +
         `</div>`;
     })
     .join('');
@@ -133,7 +147,7 @@ export function renderHud(state) {
   document.getElementById('day-readout').innerHTML =
     `<span class="day-big">${SEASON_NAMES[season]} · Day ${state.day}/28</span><br>` +
     `<span class="day-small">Year ${state.year} · ${weather.icon} ${weather.name} today</span>`;
-  document.getElementById('calendar-panel').title = SEASON_NOTES[season];
+  document.getElementById('calendar-strip').title = SEASON_NOTES[season];
   document.getElementById('coin-readout').textContent = `\uD83E\uDE99 ${state.coins}c`;
   document.getElementById('message-bar').textContent = state.message;
   document.getElementById('status').textContent = state.message;

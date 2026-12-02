@@ -19,10 +19,11 @@ written in this morning's beds.
 
 ## How it plays
 
-- **Plant to the calendar.** The season calendar shows all 28 days, today's
-  place in the year, and an exact three-day weather forecast. Every crop
-  has favourite seasons (grows faster, sells +50%) and a hard one, so what
-  you plant now is a bet on what the season rewards.
+- **Plant to the calendar.** The season calendar runs across the top of
+  the screen: all 28 days in four season bands, today ringed in brass,
+  harvest days ticked, and an exact three-day weather forecast beside it.
+  Every crop has favourite seasons (grows faster, sells +50%) and a hard
+  one, so what you plant now is a bet on what the season rewards.
 - **Water and soil carry over.** Each plot's moisture and fertility persist
   between days and show as droplet and leaf pips on the soil itself: pale
   and cracked when thirsty, dark when watered, gold-flecked when rich.
@@ -31,7 +32,9 @@ written in this morning's beds.
 - **Orders pay double.** Two market buyers at a time want set harvests by a
   deadline — Café Lumière, the Night Market, Madame Sorrel's Kitchen —
   turning the seed pouch into a planning problem: a safe radish today, or
-  a melon planted for an order four days out?
+  a melon planted for an order four days out? Each order card shows its
+  basket count big (2/3, one pepper short) so the gap reads at a glance,
+  and ripe crops wear a RIPE ribbon in the beds.
 - **The gardener works the beds.** Click a plot or walk the cursor with the
   arrow keys; the gardener follows with the tool in hand — seed pouch,
   watering can, harvest basket, compost sack — and every action answers at
@@ -65,16 +68,18 @@ harvest basket, **C** compost, **arrows/WASD** move, **Space** use tool,
 
 ## Screenshots
 
-1. **Cover** — Summer, Day 12: beds at every growth stage (a ripe Glass
-   Melon, flowering peppers, sprouting kale), the gardener mid-pour over a
-   thirsty melon, the calendar showing rain tomorrow, and a café order one
-   pepper short.
+1. **Cover** — Summer, Day 12: the 28-day calendar strip across the top
+   with Day 12 ringed and rain forecast for tomorrow; beds at every
+   growth stage (a ripe Glass Melon beside Velvet Kale, RIPE ribbons on
+   the peppers and radishes), the gardener mid-pour over a thirsty melon,
+   and a café order card reading 2/3 — one pepper short.
 2. **Watering** — Spring, Day 3: young beds watered ahead of tomorrow's
    rain, the first radishes already ripe.
 3. **Harvest** — Autumn, Day 20: Moonbeans ripe on their trellises, a
    fulfilled order ready to deliver for double pay.
-4. **Winter** — Day 26: frost on the glass, Velvet Kale in every bed, two
-   days to the year's end.
+4. **Winter** — Day 23: first frost on the glass; autumn's last Glass
+   Melon ripens beside the frost-proof Velvet Kale, with a grocer's
+   one-melon order due the next day.
 
 ## Structure
 
@@ -91,7 +96,7 @@ no libraries. `game/src/` splits into one job per file:
 - `garden-scene.js` — the glasshouse scene: sky, glass, beds, soil pips
 - `gardener.js` — the gardener and the tools in hand
 - `feedback-fx.js` — droplet arcs, soil puffs, sparkles, floating coin text
-- `hud-panels.js` — calendar, tools, seed & harvest inventory, order cards
+- `hud-panels.js` — the top calendar strip, tools, seed & harvest inventory, order cards
 - `input-controls.js` — keyboard and mouse
 - `audio-synth.js` — WebAudio-synthesised sounds, no audio files
 - `screenshot-scenes.js` — the four staged scenes behind `?shot=`

@@ -21,6 +21,11 @@
     <button id="end-day-button" type="button" title="End the day and grow overnight (Enter)">End Day &#9654;</button>
   </header>
 
+  <section id="calendar-strip" aria-label="Season calendar: all twenty-eight days of the year">
+    <div id="calendar-groups"></div>
+    <div id="forecast-line"></div>
+  </section>
+
   <main id="layout">
     <section id="garden-panel">
       <canvas id="garden" width="880" height="596" aria-label="The glasshouse garden: four raised beds of crops. Click a plot to use the selected tool, or move with the arrow keys and press Space."></canvas>
@@ -70,12 +75,6 @@
     </section>
 
     <aside id="sidebar">
-      <section class="panel" id="calendar-panel">
-        <h2>Season Calendar</h2>
-        <div id="calendar-grid" aria-label="Twenty-eight day season calendar"></div>
-        <div id="forecast-line"></div>
-      </section>
-
       <section class="panel" id="tools-panel">
         <h2>Gardener's Tools</h2>
         <div id="tool-buttons"></div>

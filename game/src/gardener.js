@@ -13,7 +13,7 @@ const HAT = '#e9c46a';
 const CAN_TEAL = '#2a9d8f';
 const CAN_DARK = '#1d6f64';
 
-export const GARDENER_HEIGHT = 124;
+export const GARDENER_HEIGHT = 148;
 
 function ellipse(ctx, x, y, rx, ry, color) {
   ctx.fillStyle = color;
