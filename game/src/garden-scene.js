@@ -871,8 +871,8 @@ function drawBedInspector(ctx, state) {
   const index = state.cursor;
   const plot = state.plots[index];
   const r = plotRect(index);
-  const w = 164;
-  const h = 78;
+  const w = 150;
+  const h = 70;
   const x = Math.max(8, Math.min(CANVAS_W - w - 8, r.cx - w / 2));
   const below = r.row === 0;
   // Above-row cards sit high enough to clear the name tags of the row
@@ -907,27 +907,27 @@ function drawBedInspector(ctx, state) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  const padX = x + 9;
-  const innerW = w - 18;
+  const padX = x + 8;
+  const innerW = w - 16;
   if (!plot.crop) {
-    ctx.font = '800 12.5px Arial, sans-serif';
+    ctx.font = '800 11.5px Arial, sans-serif';
     ctx.fillStyle = '#1b4332';
-    ctx.fillText('Fallow bed · resting', padX, y + 17);
-    inspectorBar(ctx, padX, y + 24, innerW, 'WATER', plot.moisture, '#2f7fe0');
-    inspectorBar(ctx, padX, y + 39, innerW, 'SOIL', plot.fertility, '#3e8e4f');
-    ctx.font = '700 10px Arial, sans-serif';
+    ctx.fillText('Fallow bed · resting', padX, y + 15);
+    inspectorBar(ctx, padX, y + 21, innerW, 'WATER', plot.moisture, '#2f7fe0');
+    inspectorBar(ctx, padX, y + 35, innerW, 'SOIL', plot.fertility, '#3e8e4f');
+    ctx.font = '700 9.5px Arial, sans-serif';
     ctx.fillStyle = '#2e6b4f';
-    ctx.fillText('Resting +4 soil/day · plant with 1–6', padX, y + 66);
+    ctx.fillText('Resting +4 soil/day · plant with 1–6', padX, y + 59);
     return;
   }
   const crop = CROP_BY_ID[plot.crop];
   const stage = stageOf(plot.growth);
   const stars = stage === 4 ? (plot.quality > 0 ? plot.quality : qualityStars(plot.fertility)) : 0;
-  ctx.font = '800 12.5px Arial, sans-serif';
+  ctx.font = '800 11.5px Arial, sans-serif';
   ctx.fillStyle = '#1b4332';
-  ctx.fillText(`${SHORT_NAMES[plot.crop]} · ${stage + 1}/5 ${STAGE_LABELS[stage]}`, padX, y + 17);
-  inspectorBar(ctx, padX, y + 24, innerW, 'WATER', plot.moisture, '#2f7fe0');
-  inspectorBar(ctx, padX, y + 39, innerW, 'SOIL', plot.fertility, plot.fertility >= 50 ? '#3e8e4f' : '#c98d5f');
+  ctx.fillText(`${SHORT_NAMES[plot.crop]} · ${stage + 1}/5 ${STAGE_LABELS[stage]}`, padX, y + 15);
+  inspectorBar(ctx, padX, y + 21, innerW, 'WATER', plot.moisture, '#2f7fe0');
+  inspectorBar(ctx, padX, y + 35, innerW, 'SOIL', plot.fertility, plot.fertility >= 50 ? '#3e8e4f' : '#c98d5f');
   const eta = stage === 4 ? `RIPE ${'★'.repeat(stars)} · harvest!` : `${Math.max(1, Math.ceil((1 - plot.growth) * crop.days))}d to ripe`;
   const badges = [];
   if (plot.aphids) badges.push('APHIDS — click to shoo');
@@ -936,13 +936,13 @@ function drawBedInspector(ctx, state) {
   if (weatherForDay(state.seed, state.year, state.day) === 'frost') {
     badges.push(crop.hardy ? 'FROST — hardy' : stage === 4 ? 'FROST — pick it' : 'FROST — stalled');
   }
-  ctx.font = '800 11px Arial, sans-serif';
+  ctx.font = '800 10.5px Arial, sans-serif';
   ctx.fillStyle = stage === 4 ? '#c2571b' : '#2e6b4f';
-  ctx.fillText(eta, padX, y + 64);
+  ctx.fillText(eta, padX, y + 57);
   if (badges.length > 0) {
-    ctx.font = '800 9.5px Arial, sans-serif';
+    ctx.font = '800 9px Arial, sans-serif';
     ctx.fillStyle = plot.aphids ? '#c0392b' : '#0f5e63';
-    ctx.fillText(badges.join(' · '), padX, y + 74);
+    ctx.fillText(badges.join(' · '), padX, y + 66);
   }
 }
 
